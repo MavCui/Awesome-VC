@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Unified Company Profile (vc-company-enrich output)",
+  "type": "object",
+  "required": ["company", "founders", "evidence_grade", "fetched_at", "sources"],
+  "properties": {
+    "company": {
+      "type": "object",
+      "required": ["name", "website"],
+      "properties": {
+        "name": { "type": "string" },
+        "website": { "type": "string" },
+        "domain": { "type": "string" },
+        "linkedin": { "type": ["string", "null"] },
+        "hq": { "type": ["string", "null"] },
+        "founded_year": { "type": ["integer", "null"] },
+        "employee_count_range": { "type": ["string", "null"] },
+        "stage": { "type": ["string", "null"] },
+        "last_round": {
+          "type": ["object", "null"],
+          "properties": {
+            "date": { "type": ["string", "null"] },
+            "amount_usd": { "type": ["number", "null"] },
+            "round_type": { "type": ["string", "null"] },
+            "source_url": { "type": "string" },
+            "state": { "enum": ["CONFIRMED", "ESTIMATED", "NOT_FOUND"] }
+          }
+        }
+      }
+    },
+    "founders": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": ["string", "null"] },
+          "title": { "type": ["string", "null"] },
+          "linkedin": { "type": ["string", "null"] },
+          "twitter": { "type": ["string", "null"] },
+          "github": { "type": ["string", "null"] },
+          "prior_background": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "github": {
+      "type": ["object", "null"],
+      "properties": {
+        "org": { "type": ["string", "null"] },
+        "public_repos": { "type": ["integer", "null"] },
+        "stars_last_90d": { "type": ["integer", "null"] },
+        "active_repos_90d": { "type": ["integer", "null"] }
+      }
+    },
+    "signals": {
+      "type": "object",
+      "properties": {
+        "news": { "type": "array", "items": { "type": "object" } },
+        "form_d": { "type": "array", "items": { "type": "object" } },
+        "conflicts": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "evidence_grade": { "enum": ["high", "medium", "low", "insufficient"] },
+    "fetched_at": { "type": "string", "format": "date-time" },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "url", "accessed_at"],
+        "properties": {
+          "name": { "type": "string" },
+          "url": { "type": "string" },
+          "accessed_at": { "type": "string" },
+          "state": { "enum": ["CONFIRMED", "ESTIMATED", "NOT_FOUND"] }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "company": {
+    "name": "Wayline",
+    "website": "https://wayline.com",
+    "domain": "wayline.com",
+    "linkedin": null,
+    "hq": null,
+    "founded_year": null,
+    "employee_count_range": null,
+    "stage": null,
+    "last_round": null,
+    "positioning": null
+  },
+  "founders": [
+    {
+      "name": "Jason Okra",
+      "title": "Founder/CEO",
+      "linkedin": "https://www.linkedin.com/in/okra/ ",
+      "twitter": "https://x.com/heyokra",
+      "github": null,
+      "prior_background": [
+        "CEO and Co-founder of Wayline. Jason formerly led WeWork’s commercial $110M All-Access business, ran the WeLive coliving product, headed software development at the hospitality provider Jupe (YC S21, Initialized-backed), and advised apartment-finder Kopa (W19). Previous to that, he founded and bootstrapped Baker Street, a boutique property management company to $1M ARR. In addition, Jason founded the multi-family prop-tech startup Cribspot (YC W15), with the team joining Apartmentlist in 2018."
+      ]
+    },
+    {
+      "name": "Eric Rowell",
+      "title": "Founder/CTO",
+      "linkedin": "https://www.linkedin.com/in/errowell/",
+      "twitter": "https://twitter.com/ericdrowell",
+      "github": null,
+      "prior_background": [
+        "Co-founder & CTO of Wayline (YC S25). I was previously the founder & CEO of Second (YC W23) where I raised $1.9M to build enterprise codebase maintenance tools.  Before that, I was the co-founder and CTO of Uiflow (YC W21) where I raised $21M, built a no-code platform for enterprises, and was acquired by Workday.  Before that, I was the Head of Data Visualization at Workday, UI architect at LinkedIn and Yahoo, author of HTML5 Canvas Cookbook, and created several popular open source libraries."
+      ]
+    }
+  ],
+  "github": null,
+  "signals": {
+    "news": [],
+    "form_d": [],
+    "has_careers_page": false,
+    "conflicts": []
+  },
+  "evidence_grade": "low",
+  "fetched_at": "2026-09-28T04:46:19+00:00",
+  "sources": [
+    {
+      "name": "company website",
+      "url": "https://www.wayline.com/",
+      "accessed_at": "2026-09-28T04:46:13+00:00",
+      "state": "CONFIRMED"
+    }
+  ]
+}

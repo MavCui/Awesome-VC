@@ -1,0 +1,21 @@
+Provenance note — vc-analyst
+============================
+
+Architecture (thin orchestrator + parallel research sub-agents +
+stage-calibrated scoring + CONFIRMED/ESTIMATED/NOT-FOUND discipline) is
+adapted from the publicly documented skill:
+
+  yoitsyoung / vc-analyst-skill
+  registry page: https://skills.lc/yoitsyoung/vc-analyst-skill
+
+The upstream distribution did not state a software license at audit time
+(2026-09-28). The SKILL.md in this directory is therefore an independent
+re-authoring of the method as documented on the public registry page; no
+upstream files, prompts or scripts are redistributed.
+
+Security review performed:
+- upstream prompts referenced exa/brave MCP servers unavailable here; these
+  references were replaced with the host environment's actual web tools;
+- no install hooks, shell-outs, credential reads or network egress beyond
+  the host agent's normal web research are present;
+- review again before upgrading, and prefer a licensed fork if one appears.

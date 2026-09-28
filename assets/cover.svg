@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="640" viewBox="0 0 1400 640" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070B14"/>
+      <stop offset="0.55" stop-color="#0A1020"/>
+      <stop offset="1" stop-color="#0D1526"/>
+    </linearGradient>
+    <radialGradient id="glowCyan" cx="0.82" cy="0.18" r="0.75">
+      <stop offset="0" stop-color="#19E3C1" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#16C7E8" stop-opacity="0.0"/>
+      <stop offset="0.55" stop-color="#16C7E8" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#16C7E8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowGold" cx="0.08" cy="0.9" r="0.6">
+      <stop offset="0" stop-color="#E8B44A" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#E8B44A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#16C7E8" stop-opacity="0.9"/>
+      <stop offset="0.5" stop-color="#7C5CFF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#E8B44A" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="textGold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F3D27B"/>
+      <stop offset="1" stop-color="#E8B44A"/>
+    </linearGradient>
+    <pattern id="grid" width="56" height="56" patternUnits="userSpaceOnUse">
+      <path d="M56 0H0V56" fill="none" stroke="#FFFFFF" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+
+  <rect width="1400" height="640" fill="url(#bg)"/>
+  <rect width="1400" height="640" fill="url(#grid)"/>
+  <rect width="1400" height="640" fill="url(#glowCyan)"/>
+  <rect width="1400" height="640" fill="url(#glowGold)"/>
+
+  <!-- deal-flow network (right) -->
+  <g stroke-linecap="round" fill="none">
+    <g stroke="#16C7E8" stroke-opacity="0.35" stroke-width="1.4">
+      <line x1="980" y1="150" x2="1130" y2="100"/>
+      <line x1="980" y1="150" x2="1180" y2="210"/>
+      <line x1="980" y1="150" x2="1110" y2="300"/>
+      <line x1="1130" y1="100" x2="1290" y2="150"/>
+      <line x1="1180" y1="210" x2="1290" y2="150"/>
+      <line x1="1180" y1="210" x2="1320" y2="300"/>
+      <line x1="1110" y1="300" x2="1320" y2="300"/>
+      <line x1="1110" y1="300" x2="1230" y2="420"/>
+      <line x1="1180" y1="210" x2="1230" y2="420"/>
+      <line x1="1130" y1="100" x2="1050" y2="50"/>
+    </g>
+    <g stroke="#E8B44A" stroke-opacity="0.55" stroke-width="1.6" filter="url(#soft)">
+      <path d="M980 150 L1180 210 L1230 420"/>
+    </g>
+    <path d="M980 150 L1180 210 L1230 420" stroke="url(#lineGrad)" stroke-width="2.2"/>
+  </g>
+  <g>
+    <circle cx="980" cy="150" r="9" fill="#16C7E8"/>
+    <circle cx="980" cy="150" r="16" fill="none" stroke="#16C7E8" stroke-opacity="0.35"/>
+    <circle cx="1130" cy="100" r="6" fill="#9FE7F5" fill-opacity="0.85"/>
+    <circle cx="1180" cy="210" r="8" fill="#F3D27B"/>
+    <circle cx="1110" cy="300" r="6" fill="#9FE7F5" fill-opacity="0.8"/>
+    <circle cx="1290" cy="150" r="6" fill="#9FE7F5" fill-opacity="0.8"/>
+    <circle cx="1320" cy="300" r="6" fill="#9FE7F5" fill-opacity="0.8"/>
+    <circle cx="1230" cy="420" r="9" fill="#E8B44A"/>
+    <circle cx="1230" cy="420" r="16" fill="none" stroke="#E8B44A" stroke-opacity="0.4"/>
+    <circle cx="1050" cy="50" r="5" fill="#7C5CFF"/>
+  </g>
+
+  <!-- top eyebrow -->
+  <g>
+    <rect x="96" y="104" width="14" height="14" rx="3" fill="url(#textGold)"/>
+    <text x="122" y="117" fill="#8FA3BF" font-size="19" letter-spacing="5" font-weight="600">
+      OPEN-SOURCE DEAL-FLOW OPERATING KIT
+    </text>
+  </g>
+
+  <!-- title -->
+  <text x="94" y="248" fill="#FFFFFF" font-size="104" font-weight="800" letter-spacing="-2">
+    Awesome<tspan fill="url(#textGold)"> VC</tspan>
+  </text>
+
+  <!-- accent rule -->
+  <rect x="98" y="288" width="220" height="5" rx="2.5" fill="url(#lineGrad)"/>
+
+  <!-- subtitle -->
+  <text x="98" y="356" fill="#C7D3E6" font-size="31" font-weight="500">
+    Source founders, score theses, and diligence startups
+  </text>
+  <text x="98" y="400" fill="#7E90AE" font-size="27" font-weight="400">
+    like a modern early-stage fund — with agent skills, not a CRM graveyard.
+  </text>
+
+  <!-- chips -->
+  <g font-size="18" font-weight="600">
+    <g>
+      <rect x="98" y="452" width="172" height="42" rx="21" fill="#123039" stroke="#16C7E8" stroke-opacity="0.5"/>
+      <text x="184" y="479" fill="#7FE7F5" text-anchor="middle">SOURCING</text>
+    </g>
+    <g>
+      <rect x="286" y="452" width="172" height="42" rx="21" fill="#1A1638" stroke="#7C5CFF" stroke-opacity="0.55"/>
+      <text x="372" y="479" fill="#B9A8FF" text-anchor="middle">DILIGENCE</text>
+    </g>
+    <g>
+      <rect x="474" y="452" width="172" height="42" rx="21" fill="#332710" stroke="#E8B44A" stroke-opacity="0.6"/>
+      <text x="560" y="479" fill="#F3D27B" text-anchor="middle">IC MEMOS</text>
+    </g>
+    <g>
+      <rect x="662" y="452" width="196" height="42" rx="21" fill="#122033" stroke="#4F7FB5" stroke-opacity="0.55"/>
+      <text x="760" y="479" fill="#A9C7E8" text-anchor="middle">EVIDENCE-GRADED</text>
+    </g>
+  </g>
+
+  <!-- footer -->
+  <g>
+    <line x1="98" y1="556" x2="1302" y2="556" stroke="#FFFFFF" stroke-opacity="0.08"/>
+  </g>
+  <text x="98" y="592" fill="#5B6B86" font-size="18" font-weight="500">
+    Product Hunt weekly · YC batches · SEC Form D · GitHub velocity · multi-agent DD · zero-hallucination
+  </text>
+  <text x="1302" y="592" fill="#5B6B86" font-size="18" font-weight="600" text-anchor="end" letter-spacing="1">
+    SKILLS · SCHEMAS · SCRIPTS
+  </text>
+</svg>

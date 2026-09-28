@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/ZhanlinCui/Awesome-VC/blob/main/pipeline/candidate_pool.schema.json",
+  "title": "Awesome-VC Candidate Pool Record",
+  "description": "One JSON object per line in data/candidates/candidates.jsonl. Append-only; status changes append status_history, they never overwrite the past. Every external fact MUST carry a source_url and fetched_at, or be marked NOT FOUND.",
+  "type": "object",
+  "required": ["id", "name", "source", "discovered_at", "status"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable ID = sha1(normalized domain)[:12]; 'manual:' prefix only when no domain exists."
+    },
+    "name": { "type": "string" },
+    "website": { "type": "string", "format": "uri" },
+    "domain": { "type": "string" },
+    "ph_slug": { "type": "string" },
+    "yc_slug": { "type": "string" },
+    "batch": { "type": "string", "description": "YC batch name e.g. 'Summer 2025', if applicable." },
+    "one_liner": { "type": "string" },
+    "categories": { "type": "array", "items": { "type": "string" } },
+    "source": {
+      "type": "string",
+      "enum": ["ph_hunted", "yc", "manual", "sec", "github", "hn", "arxiv"]
+    },
+    "source_detail": {
+      "type": "object",
+      "properties": {
+        "rank": { "type": ["integer", "null"] },
+        "upvotes": { "type": ["integer", "null"] },
+        "comments": { "type": ["integer", "null"] },
+        "featured_at": { "type": ["string", "null"] },
+        "url": { "type": "string", "format": "uri" }
+      }
+    },
+    "classification": {
+      "type": "string",
+      "enum": ["indie_startup", "v2_iteration", "incumbent_feature", "needs_human_review", "unclassified"]
+    },
+    "classification_reason": { "type": "string" },
+    "status": {
+      "type": "string",
+      "enum": ["sourced", "longlisted", "shortlisted", "passed"]
+    },
+    "scores": {
+      "type": "object",
+      "description": "Scout-style three components, 0-100 each; fit is 0-1 stored x100.",
+      "properties": {
+        "quality": { "type": "number" },
+        "fit": { "type": "number" },
+        "signal": { "type": "number" },
+        "blended": { "type": "number" },
+        "scored_against": { "type": "string" },
+        "scored_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "profile_ref": { "type": "string", "description": "Relative path under data/profiles/<slug>.json" },
+    "memo_ref": { "type": "string" },
+    "press_buzz": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["url"],
+        "properties": {
+          "outlet": { "type": "string" },
+          "title": { "type": "string" },
+          "url": { "type": "string", "format": "uri" }
+        }
+      }
+    },
+    "discovered_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "status_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["status", "at"],
+        "properties": {
+          "status": { "type": "string" },
+          "at": { "type": "string", "format": "date-time" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "notes": { "type": "string" }
+  }
+}

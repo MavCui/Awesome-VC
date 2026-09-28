@@ -1,0 +1,17 @@
+This skill in Awesome-VC is an adaptation for personal VC sourcing.
+
+It is derived from the "private-equity" vertical skills of:
+
+  Anthropic / financial-services
+  https://github.com/anthropics/financial-services
+  Copyright (c) Anthropic, PBC.
+  Licensed under the Apache License, Version 2.0.
+
+This adaptation condenses and re-authors the methodology of the deal-sourcing,
+deal-screening, dd-checklist and ic-memo skills for an early-stage, single-user
+workflow. It does not redistribute upstream code, manifests or MCP connector
+configuration.
+
+Apache License 2.0 text: https://www.apache.org/licenses/LICENSE-2.0
+
+A copy of the upstream license terms applies to the adapted methodology.

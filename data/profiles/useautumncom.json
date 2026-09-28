@@ -1,0 +1,32 @@
+{
+  "company": {
+    "name": "Autumn",
+    "website": "https://useautumn.com",
+    "domain": "useautumn.com",
+    "linkedin": null,
+    "hq": null,
+    "founded_year": null,
+    "employee_count_range": null,
+    "stage": null,
+    "last_round": null,
+    "positioning": "Drop-in billing for AI startups. Stop rebuilding usage limits, credits, and subscription logic. Autumn keeps payments, webhooks, and usage in sync."
+  },
+  "founders": [],
+  "github": null,
+  "signals": {
+    "news": [],
+    "form_d": [],
+    "has_careers_page": false,
+    "conflicts": []
+  },
+  "evidence_grade": "low",
+  "fetched_at": "2026-09-28T04:49:26+00:00",
+  "sources": [
+    {
+      "name": "company website",
+      "url": "https://useautumn.com",
+      "accessed_at": "2026-09-28T04:44:54+00:00",
+      "state": "CONFIRMED"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+Provenance note — founder-lens
+==============================
+
+Adapted from:
+
+  shawnpang / startup-founder-skills
+  https://github.com/shawnpang/startup-founder-skills
+  License: MIT
+
+This package adapts, for the investor side, the methodology of six of the
+upstream project's 48 founder-facing skills:
+competitive-analysis, review-mining, daily-product-digest,
+competitor-monitoring, pitch-deck and accelerator-application.
+
+The content here was condensed and re-authored; upstream files are not
+redistributed verbatim. The MIT License text is included in LICENSE.

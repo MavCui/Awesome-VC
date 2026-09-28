@@ -1,0 +1,16 @@
+Provenance note — startup-competitors
+=====================================
+
+Adapted from:
+
+  ferdinandobons / startup-skill
+  https://github.com/ferdinandobons/startup-skill
+  License: MIT
+
+This package adapts the method of two upstream skills:
+- startup-competitors (three-wave research, battle cards, feature matrix,
+  pricing landscape)
+- the pre-flight check portion of startup-design
+
+Content was condensed and re-authored for an investor workflow; upstream
+files are not redistributed verbatim. MIT License text included in LICENSE.

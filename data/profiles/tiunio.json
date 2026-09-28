@@ -1,0 +1,43 @@
+{
+  "company": {
+    "name": "tiun",
+    "website": "https://tiun.io",
+    "domain": "tiun.io",
+    "linkedin": "https://www.linkedin.com/company/tiun",
+    "hq": null,
+    "founded_year": null,
+    "employee_count_range": null,
+    "stage": null,
+    "last_round": null,
+    "positioning": "tiun is the AI-native backend for builders that offers authentication, payments, customer database, and AI analytics in one system."
+  },
+  "founders": [],
+  "github": {
+    "org": "tiun",
+    "public_repos": 0,
+    "stars_last_90d": 0,
+    "active_repos_90d": 0
+  },
+  "signals": {
+    "news": [],
+    "form_d": [],
+    "has_careers_page": false,
+    "conflicts": []
+  },
+  "evidence_grade": "medium",
+  "fetched_at": "2026-09-28T04:57:30+00:00",
+  "sources": [
+    {
+      "name": "company website",
+      "url": "https://tiun.io",
+      "accessed_at": "2026-09-28T04:57:21+00:00",
+      "state": "CONFIRMED"
+    },
+    {
+      "name": "GitHub",
+      "url": "https://github.com/tiun",
+      "accessed_at": "2026-09-28T04:57:22+00:00",
+      "state": "CONFIRMED"
+    }
+  ]
+}

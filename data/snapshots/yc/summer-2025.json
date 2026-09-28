@@ -1,0 +1,220 @@
+{
+  "batch": "Summer 2025",
+  "source": "https://yc-oss.github.io/api/batches/summer-2025.json",
+  "fetched_at": "2026-09-28T04:43:46.040346+00:00",
+  "count": 5,
+  "skipped_done": 0,
+  "companies": [
+    {
+      "name": "Stormy",
+      "yc_slug": "stormy",
+      "one_liner": "Stormy runs the office so your crew can run the work.",
+      "website": "https://stormy.ai",
+      "yc_url": "https://www.ycombinator.com/companies/stormy",
+      "batch": "Summer 2025",
+      "status": "Active",
+      "tags": [
+        "Artificial Intelligence",
+        "SaaS",
+        "B2B",
+        "Customer Service"
+      ],
+      "industries": [
+        "B2B",
+        "Operations"
+      ],
+      "regions": [
+        "United States of America",
+        "America / Canada"
+      ],
+      "team_size": 5,
+      "is_hiring": false,
+      "launched_at": "2024-08-09",
+      "founders": [
+        {
+          "name": "Robert Lukoszko",
+          "title": "Founder",
+          "linkedin": "https://linkedin.com/in/karmedge",
+          "twitter": "https://twitter.com/karmedge/",
+          "bio": "Prev:\n- Previously cofounded Fixkey.ai (acquired six figures, product of the day)\n- engineered large-scale data systems at ngrow.ai (YC W22)\n- build backend and trained AI models in Loóna (App of the year on iOS); \n- In AI & Data since 15 y.o (2017)",
+          "yc_people_url": "https://www.ycombinator.com/people/628477"
+        },
+        {
+          "name": "Alex Pokras",
+          "title": "Founder",
+          "linkedin": "https://linkedin.com/in/pokras",
+          "twitter": "https://twitter.com/alex_pokras",
+          "bio": "YC S24",
+          "yc_people_url": "https://www.ycombinator.com/people/1757780"
+        }
+      ]
+    },
+    {
+      "name": "Autumn",
+      "yc_slug": "autumn",
+      "one_liner": "Billing infrastructure for AI",
+      "website": "https://useautumn.com",
+      "yc_url": "https://www.ycombinator.com/companies/autumn",
+      "batch": "Summer 2025",
+      "status": "Active",
+      "tags": [],
+      "industries": [
+        "B2B"
+      ],
+      "regions": [
+        "United Kingdom",
+        "Europe"
+      ],
+      "team_size": 5,
+      "is_hiring": true,
+      "launched_at": "2024-11-01",
+      "founders": [
+        {
+          "name": "Ayush Rodrigues",
+          "title": "Founder/CEO",
+          "linkedin": "https://www.linkedin.com/in/ayushro/",
+          "twitter": "https://x.com/ay_ushr",
+          "bio": "Building Stripe infra for AI startups. Previously a PM at a London-based payment company called Checkout.com.",
+          "yc_people_url": "https://www.ycombinator.com/people/642208"
+        },
+        {
+          "name": "John Yeo",
+          "title": "Founder/CTO",
+          "linkedin": "https://www.linkedin.com/in/johnyeocx",
+          "twitter": "https://x.com/johnyeo_",
+          "bio": "I've been building software for 6 years now, and before Recase, built a low-code platform to help devs speed up backend development. Studied computer engineering at Imperial College London.",
+          "yc_people_url": "https://www.ycombinator.com/people/1207444"
+        }
+      ]
+    },
+    {
+      "name": "Monte",
+      "yc_slug": "monte",
+      "one_liner": "Continual Learning for Agents",
+      "website": "https://trymonte.ai",
+      "yc_url": "https://www.ycombinator.com/companies/monte",
+      "batch": "Summer 2025",
+      "status": "Active",
+      "tags": [
+        "Reinforcement Learning",
+        "B2B",
+        "Infrastructure",
+        "AI"
+      ],
+      "industries": [
+        "B2B",
+        "Engineering, Product and Design"
+      ],
+      "regions": [
+        "United States of America",
+        "America / Canada"
+      ],
+      "team_size": 3,
+      "is_hiring": false,
+      "launched_at": "2025-07-31",
+      "founders": [
+        {
+          "name": "Henry Bae",
+          "title": "Founder/CEO",
+          "linkedin": "https://linkedin.com/in/henrybae",
+          "twitter": null,
+          "bio": "Co-Founder @ Monte. He has an AB/SB/SM in Physics, CS, and Applied Math at Harvard.",
+          "yc_people_url": "https://www.ycombinator.com/people/1442725"
+        },
+        {
+          "name": "Alex Fleury",
+          "title": "Founder/COO",
+          "linkedin": "https://www.linkedin.com/in/victoralexfleury/",
+          "twitter": "https://x.com/alexfleury160",
+          "bio": "Co-founder @ Monte | CS, statistics, AI research @ Harvard | 4 minute miler",
+          "yc_people_url": "https://www.ycombinator.com/people/1874285"
+        },
+        {
+          "name": "Jamin Liu",
+          "title": "Founder",
+          "linkedin": "https://www.linkedin.com/in/jamin-liu-255277163",
+          "twitter": null,
+          "bio": "Co-founder @ Monte | CS & MCB @ Harvard",
+          "yc_people_url": "https://www.ycombinator.com/people/1599108"
+        }
+      ]
+    },
+    {
+      "name": "Ambral",
+      "yc_slug": "ambral",
+      "one_liner": "AI for account management and customer success",
+      "website": "https://www.ambral.com/",
+      "yc_url": "https://www.ycombinator.com/companies/ambral",
+      "batch": "Summer 2025",
+      "status": "Active",
+      "tags": [],
+      "industries": [
+        "B2B",
+        "Sales"
+      ],
+      "regions": [
+        "United States of America",
+        "America / Canada"
+      ],
+      "team_size": 4,
+      "is_hiring": true,
+      "launched_at": "2025-07-30",
+      "founders": [
+        {
+          "name": "Sam Brickman",
+          "title": "Founder/CEO",
+          "linkedin": "https://www.linkedin.com/in/sam-brickman-086341136/",
+          "twitter": "https://x.com/Sambrickman_",
+          "bio": "CEO @ Ambral. 2x previous founder (1 exit). Early PM at Wonder (0 - $50m revenue).",
+          "yc_people_url": "https://www.ycombinator.com/people/310636"
+        },
+        {
+          "name": "Jack Stettner",
+          "title": "Founder",
+          "linkedin": "https://www.linkedin.com/in/jackstettner/",
+          "twitter": "https://x.com/JackStettner",
+          "bio": "CTO @ Ambral. Ex-SpaceX Flight Software and AI.",
+          "yc_people_url": "https://www.ycombinator.com/people/563861"
+        }
+      ]
+    },
+    {
+      "name": "Wayline",
+      "yc_slug": "wayline",
+      "one_liner": "AI voice for property managers",
+      "website": "https://wayline.com",
+      "yc_url": "https://www.ycombinator.com/companies/wayline",
+      "batch": "Summer 2025",
+      "status": "Active",
+      "tags": [],
+      "industries": [
+        "Real Estate and Construction"
+      ],
+      "regions": [
+        "United States of America",
+        "America / Canada"
+      ],
+      "team_size": 5,
+      "is_hiring": true,
+      "launched_at": "2025-08-07",
+      "founders": [
+        {
+          "name": "Jason Okra",
+          "title": "Founder/CEO",
+          "linkedin": "https://www.linkedin.com/in/okra/ ",
+          "twitter": "https://x.com/heyokra",
+          "bio": "CEO and Co-founder of Wayline. Jason formerly led WeWork’s commercial $110M All-Access business, ran the WeLive coliving product, headed software development at the hospitality provider Jupe (YC S21, Initialized-backed), and advised apartment-finder Kopa (W19). Previous to that, he founded and bootstrapped Baker Street, a boutique property management company to $1M ARR. In addition, Jason founded the multi-family prop-tech startup Cribspot (YC W15), with the team joining Apartmentlist in 2018.",
+          "yc_people_url": "https://www.ycombinator.com/people/73209"
+        },
+        {
+          "name": "Eric Rowell",
+          "title": "Founder/CTO",
+          "linkedin": "https://www.linkedin.com/in/errowell/",
+          "twitter": "https://twitter.com/ericdrowell",
+          "bio": "Co-founder & CTO of Wayline (YC S25). I was previously the founder & CEO of Second (YC W23) where I raised $1.9M to build enterprise codebase maintenance tools.  Before that, I was the co-founder and CTO of Uiflow (YC W21) where I raised $21M, built a no-code platform for enterprises, and was acquired by Workday.  Before that, I was the Head of Data Visualization at Workday, UI architect at LinkedIn and Yahoo, author of HTML5 Canvas Cookbook, and created several popular open source libraries.",
+          "yc_people_url": "https://www.ycombinator.com/people/602008"
+        }
+      ]
+    }
+  ]
+}

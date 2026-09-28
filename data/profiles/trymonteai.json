@@ -1,0 +1,110 @@
+{
+  "company": {
+    "name": "Monte",
+    "website": "https://trymonte.ai",
+    "domain": "trymonte.ai",
+    "linkedin": "https://www.linkedin.com/company/monte-ai",
+    "hq": null,
+    "founded_year": null,
+    "employee_count_range": null,
+    "stage": null,
+    "last_round": null,
+    "positioning": "Monte is an applied research lab building continual learning and post-training infrastructure for AI agents. We embed with enterprise teams to ship agents that improve through experience."
+  },
+  "founders": [
+    {
+      "name": "Henry Bae",
+      "title": "Founder/CEO",
+      "linkedin": "https://linkedin.com/in/henrybae",
+      "twitter": null,
+      "github": null,
+      "prior_background": [
+        "Co-Founder @ Monte. He has an AB/SB/SM in Physics, CS, and Applied Math at Harvard."
+      ]
+    },
+    {
+      "name": "Alex Fleury",
+      "title": "Founder/COO",
+      "linkedin": "https://www.linkedin.com/in/victoralexfleury/",
+      "twitter": "https://x.com/alexfleury160",
+      "github": null,
+      "prior_background": [
+        "Co-founder @ Monte | CS, statistics, AI research @ Harvard | 4 minute miler"
+      ]
+    },
+    {
+      "name": "Jamin Liu",
+      "title": "Founder",
+      "linkedin": "https://www.linkedin.com/in/jamin-liu-255277163",
+      "twitter": null,
+      "github": null,
+      "prior_background": [
+        "Co-founder @ Monte | CS & MCB @ Harvard"
+      ]
+    }
+  ],
+  "github": null,
+  "signals": {
+    "news": [],
+    "form_d": [
+      {
+        "accession": "0001465057-09-000001",
+        "display_date": "2009-05-29",
+        "cik": "0001465057",
+        "detail": {
+          "state": "NOT_FOUND"
+        }
+      },
+      {
+        "accession": "0000898432-23-000737",
+        "display_date": "2023-10-27",
+        "cik": "0000834365",
+        "detail": {
+          "state": "NOT_FOUND"
+        }
+      },
+      {
+        "accession": "0000895345-17-000217",
+        "display_date": "2017-05-24",
+        "cik": "0001707210",
+        "detail": {
+          "state": "NOT_FOUND"
+        }
+      },
+      {
+        "accession": "0001556454-12-000001",
+        "display_date": "2012-09-18",
+        "cik": "0001556454",
+        "detail": {
+          "state": "NOT_FOUND"
+        }
+      },
+      {
+        "accession": "0001938253-26-000002",
+        "display_date": "2026-06-09",
+        "cik": "0001938253",
+        "detail": {
+          "state": "NOT_FOUND"
+        }
+      }
+    ],
+    "has_careers_page": false,
+    "conflicts": []
+  },
+  "evidence_grade": "medium",
+  "fetched_at": "2026-09-28T04:45:50+00:00",
+  "sources": [
+    {
+      "name": "company website",
+      "url": "https://trymonte.ai",
+      "accessed_at": "2026-09-28T04:45:26+00:00",
+      "state": "CONFIRMED"
+    },
+    {
+      "name": "SEC EDGAR full-text search",
+      "url": "https://efts.sec.gov/LATEST/search-index?q=%22Monte%22&forms=D",
+      "accessed_at": "2026-09-28T04:45:29+00:00",
+      "state": "CONFIRMED"
+    }
+  ]
+}

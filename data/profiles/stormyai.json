@@ -1,0 +1,94 @@
+{
+  "company": {
+    "name": "Stormy",
+    "website": "https://stormy.ai",
+    "domain": "stormy.ai",
+    "linkedin": null,
+    "hq": null,
+    "founded_year": null,
+    "employee_count_range": null,
+    "stage": null,
+    "last_round": null,
+    "positioning": null
+  },
+  "founders": [
+    {
+      "name": "Robert Lukoszko",
+      "title": "Founder",
+      "linkedin": "https://linkedin.com/in/karmedge",
+      "twitter": "https://twitter.com/karmedge/",
+      "github": null,
+      "prior_background": [
+        "Prev:\n- Previously cofounded Fixkey.ai (acquired six figures, product of the day)\n- engineered large-scale data systems at ngrow.ai (YC W22)\n- build backend and trained AI models in Loóna (App of the year on iOS); \n- In AI & Data since 15 y.o (2017)"
+      ]
+    },
+    {
+      "name": "Alex Pokras",
+      "title": "Founder",
+      "linkedin": "https://linkedin.com/in/pokras",
+      "twitter": "https://twitter.com/alex_pokras",
+      "github": null,
+      "prior_background": [
+        "YC S24"
+      ]
+    }
+  ],
+  "github": null,
+  "signals": {
+    "news": [],
+    "form_d": [
+      {
+        "accession": "0001503734-10-000003",
+        "display_date": "2010-10-19",
+        "cik": "0001503732",
+        "detail": {
+          "state": "NOT_FOUND"
+        }
+      },
+      {
+        "accession": "0001544874-12-000001",
+        "display_date": "2012-03-15",
+        "cik": "0001544874",
+        "detail": {
+          "state": "NOT_FOUND"
+        }
+      },
+      {
+        "accession": "0001526705-11-000001",
+        "display_date": "2011-07-29",
+        "cik": "0001526705",
+        "detail": {
+          "state": "NOT_FOUND"
+        }
+      },
+      {
+        "accession": "0001196559-17-000003",
+        "display_date": "2017-03-09",
+        "cik": "0001196559",
+        "detail": {
+          "state": "NOT_FOUND"
+        }
+      },
+      {
+        "accession": "0001140361-14-038455",
+        "display_date": "2014-10-17",
+        "cik": "0001538187",
+        "detail": {
+          "state": "NOT_FOUND"
+        }
+      }
+    ],
+    "has_careers_page": null,
+    "conflicts": []
+  },
+  "evidence_grade": "low",
+  "fetched_at": "2026-09-28T04:44:49+00:00",
+  "sources": [
+    {
+      "name": "SEC EDGAR full-text search",
+      "url": "https://efts.sec.gov/LATEST/search-index?q=%22Stormy%22&forms=D",
+      "accessed_at": "2026-09-28T04:44:36+00:00",
+      "state": "CONFIRMED"
+    }
+  ]
+}
