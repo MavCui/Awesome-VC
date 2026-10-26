@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 760" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Radar target architecture schematic">
+  <title>VC project radar — target architecture schematic (not a deployed system)</title>
+  <desc>Layered flow: source families, access boundary, privacy bypass, evidence layer, entity/event dedup, incremental candidate pool, L0/L1/L2 gates, research output, with governance rails across.</desc>
+
+  <defs>
+    <style>
+      .layer{fill:#ffffff;stroke:#c7d2e3;stroke-width:1.2;rx:10;}
+      .head{font-size:13px;font-weight:600;fill:#1a2233;}
+      .chip{fill:#eef2fb;stroke:#c9d6f2;stroke-width:1;rx:6;}
+      .chiptext{font-size:11.5px;fill:#243049;}
+      .rail{fill:#fdf3e0;stroke:#e3b55c;stroke-width:1;rx:6;}
+      .railtext{font-size:11px;fill:#8a5a13;}
+      .priv{fill:#fbe9e7;stroke:#d98880;stroke-width:1;rx:6;}
+      .arrow{stroke:#8b98ad;stroke-width:1.4;fill:none;marker-end:url(#ah);}
+      .note{font-size:10.5px;fill:#5b6678;}
+      .gate{fill:#e6f4ea;stroke:#7fbf96;stroke-width:1;rx:6;}
+    </style>
+    <marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 z" fill="#8b98ad"/>
+    </marker>
+  </defs>
+
+  <!-- title -->
+  <text x="40" y="40" class="head" font-size="17">VC 项目雷达 · 目标架构示意</text>
+  <text x="40" y="60" class="note">研究设计阶段示意 · 不代表已上线/已运行能力 · 不含数量、时延与性能承诺</text>
+
+  <!-- source families row -->
+  <rect x="40" y="86" width="640" height="70" class="layer"/>
+  <text x="56" y="108" class="head">免费公开来源家族</text>
+  <rect x="56" y="118" width="140" height="28" class="chip"/><text x="66" y="136" class="chiptext">论文 / 科研产出</text>
+  <rect x="204" y="118" width="140" height="28" class="chip"/><text x="214" y="136" class="chiptext">开源代码 / 开发者</text>
+  <rect x="352" y="118" width="140" height="28" class="chip"/><text x="362" y="136" class="chiptext">产品 / 社区发布</text>
+  <rect x="500" y="118" width="164" height="28" class="chip"/><text x="510" y="136" class="chiptext">监管登记 / 区域记录</text>
+
+  <!-- access boundary -->
+  <rect x="40" y="176" width="640" height="52" class="layer"/>
+  <text x="56" y="198" class="head">接入注册与访问边界</text>
+  <text x="56" y="216" class="note">凭据登记 · 频率与权限约束 · 条件来源默认关闭 · 镜像不绕过许可</text>
+
+  <!-- privacy bypass (right side) -->
+  <rect x="720" y="176" width="320" height="90" class="priv"/>
+  <text x="736" y="198" class="head" fill="#96362c">公开联系 · 隐私门禁旁路</text>
+  <text x="736" y="216" class="note">商务 / 学术公开联系入口单列</text>
+  <text x="736" y="232" class="note">不进主流水 · 私人 PII 不写入候选池</text>
+  <text x="736" y="248" class="note">公开报告递归脱敏，联系字段剔除</text>
+
+  <!-- evidence layer -->
+  <rect x="40" y="248" width="640" height="60" class="layer"/>
+  <text x="56" y="270" class="head">证据层</text>
+  <rect x="200" y="258" width="220" height="26" class="chip"/><text x="210" y="275" class="chiptext">原始快照 · 不可变留存 · 记录时间戳</text>
+  <rect x="428" y="258" width="236" height="26" class="chip"/><text x="438" y="275" class="chiptext">Evidence Ledger · 可追溯来源</text>
+
+  <!-- entity/event dedup -->
+  <rect x="40" y="328" width="640" height="56" class="layer"/>
+  <text x="56" y="350" class="head">实体 / 事件解析（双层去重）</text>
+  <text x="56" y="368" class="note">source_record_id + canonical_event_id · 转载归并不重复计 · 时间不确定则 pending</text>
+
+  <!-- incremental candidate pool -->
+  <rect x="40" y="404" width="640" height="52" class="layer"/>
+  <text x="56" y="426" class="head">增量候选池</text>
+  <text x="56" y="444" class="note">仅追加新条目 · 状态可回溯 · 固定窗口聚合，不拼接日报</text>
+
+  <!-- L0/L1/L2 gates -->
+  <rect x="40" y="476" width="640" height="64" class="layer"/>
+  <text x="56" y="498" class="head">分级筛选 · 逐级门禁（非全量深 DD）</text>
+  <rect x="56" y="508" width="180" height="24" class="gate"/><text x="66" y="524" class="chiptext">L0 结构化初筛</text>
+  <rect x="248" y="508" width="180" height="24" class="gate"/><text x="258" y="524" class="chiptext">L1 公开资料快核</text>
+  <rect x="440" y="508" width="224" height="24" class="gate"/><text x="450" y="524" class="chiptext">L2 人工审批后深 DD</text>
+
+  <!-- research output -->
+  <rect x="40" y="560" width="640" height="52" class="layer"/>
+  <text x="56" y="582" class="head">研究产出</text>
+  <text x="56" y="600" class="note">研究 memo · 日报 / 周报 · 公开脱敏 HTML+JSON</text>
+
+  <!-- vertical arrows main flow -->
+  <line x1="360" y1="156" x2="360" y2="176" class="arrow"/>
+  <line x1="360" y1="228" x2="360" y2="248" class="arrow"/>
+  <line x1="360" y1="308" x2="360" y2="328" class="arrow"/>
+  <line x1="360" y1="384" x2="360" y2="404" class="arrow"/>
+  <line x1="360" y1="456" x2="360" y2="476" class="arrow"/>
+  <line x1="360" y1="540" x2="360" y2="560" class="arrow"/>
+
+  <!-- governance rail across the right -->
+  <rect x="720" y="286" width="320" height="200" class="rail"/>
+  <text x="736" y="308" class="head" fill="#8a5a13">全阶段治理护栏</text>
+  <text x="736" y="330" class="railtext">· watermark 增量进度水位</text>
+  <text x="736" y="350" class="railtext">· 幂等写入（同 run_id 重跑 no-op）</text>
+  <text x="736" y="370" class="railtext">· 重试 / 恢复 · 部分失败仍出 partial 报告</text>
+  <text x="736" y="390" class="railtext">· 预算硬上限前阻断 · 软线暂停低优先</text>
+  <text x="736" y="410" class="railtext">· 人工复核队列 · 缺失 ≠ 负面</text>
+  <text x="736" y="430" class="railtext">· 私有存储在仓库之外，凭证不入仓库</text>
+  <text x="736" y="450" class="railtext">· 报告仅用公开脱敏明细</text>
+
+  <!-- footer note -->
+  <text x="40" y="660" class="note">本图为研究设计阶段目标架构示意：不联系个人、不实施抓取；来源仅取免费公开数据；</text>
+  <text x="40" y="678" class="note">报告为公开信息下的研究优先级，非投资成功概率；数字仅来自已脱敏明细。</text>
+</svg>

@@ -1,0 +1,103 @@
+{
+  "_label": "SIMULATED SANITIZED SAMPLE — offline fixture input, not live data; contacts redacted",
+  "observations": [
+    {
+      "source": "fixture",
+      "native_id": "acme-1",
+      "url": "https://acme.example",
+      "title": "Acme Robotics",
+      "entity_type": "company",
+      "observed_at": "2026-10-25T10:00:00+08:00",
+      "source_updated": "2026-10-25T09:00:00+08:00",
+      "source_published": null,
+      "canonical_url": null,
+      "identifiers": {},
+      "payload": {
+        "bucket": "new",
+        "email": "[contact hidden]",
+        "product": "industrial arms"
+      },
+      "evidence": [
+        {
+          "url": "https://acme.example",
+          "retrieved_at": "2026-10-25T10:00:00+08:00",
+          "claim": "Acme Robotics public claim",
+          "status": "confirmed",
+          "independence_group": "self"
+        }
+      ]
+    },
+    {
+      "source": "fixture",
+      "native_id": "beta-2",
+      "url": "https://beta.example",
+      "title": "Beta Labs",
+      "entity_type": "company",
+      "observed_at": "2026-10-25T10:00:00+08:00",
+      "source_updated": "2026-10-25T09:00:00+08:00",
+      "source_published": null,
+      "canonical_url": null,
+      "identifiers": {},
+      "payload": {
+        "bucket": "update"
+      },
+      "evidence": [
+        {
+          "url": "https://beta.example",
+          "retrieved_at": "2026-10-25T10:00:00+08:00",
+          "claim": "Beta Labs public claim",
+          "status": "confirmed",
+          "independence_group": "self"
+        }
+      ]
+    },
+    {
+      "source": "fixture",
+      "native_id": "old-3",
+      "url": "https://old.example",
+      "title": "OldCo",
+      "entity_type": "company",
+      "observed_at": "2026-10-25T10:00:00+08:00",
+      "source_updated": "2026-10-25T09:00:00+08:00",
+      "source_published": null,
+      "canonical_url": null,
+      "identifiers": {},
+      "payload": {
+        "bucket": "backfill"
+      },
+      "evidence": [
+        {
+          "url": "https://old.example",
+          "retrieved_at": "2026-10-25T10:00:00+08:00",
+          "claim": "OldCo public claim",
+          "status": "confirmed",
+          "independence_group": "self"
+        }
+      ]
+    },
+    {
+      "source": "fixture",
+      "native_id": "amb-4",
+      "url": "https://amb.example",
+      "title": "Ambiguous SA",
+      "entity_type": "company",
+      "observed_at": "2026-10-25T10:00:00+08:00",
+      "source_updated": "2026-10-25T09:00:00+08:00",
+      "source_published": null,
+      "canonical_url": null,
+      "identifiers": {},
+      "payload": {
+        "bucket": "pending"
+      },
+      "evidence": [
+        {
+          "url": "https://amb.example",
+          "retrieved_at": "2026-10-25T10:00:00+08:00",
+          "claim": "Ambiguous SA public claim",
+          "status": "confirmed",
+          "independence_group": "self"
+        }
+      ]
+    }
+  ]
+}

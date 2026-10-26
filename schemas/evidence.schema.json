@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://awesome-vc.local/schemas/evidence.schema.json",
+  "title": "Evidence",
+  "type": "object",
+  "required": ["url", "retrieved_at", "claim", "status", "independence_group"],
+  "properties": {
+    "url": { "type": "string", "format": "uri" },
+    "retrieved_at": { "type": "string" },
+    "claim": { "type": "string" },
+    "status": { "enum": ["confirmed", "unknown", "contradicted"] },
+    "independence_group": { "type": "string", "description": "same announcement/repost chain = one group" },
+    "attribution": { "type": "string", "description": "company_self_reported / regulator_filing / media / estimated" }
+  },
+  "additionalProperties": false
+}

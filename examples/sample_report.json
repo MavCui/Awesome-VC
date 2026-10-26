@@ -1,0 +1,301 @@
+{
+  "buckets": {
+    "historical_backfills": [
+      {
+        "entity_id": "paper:arxiv:2610.01234",
+        "event_type": null,
+        "kind": "observation",
+        "occurred_at": "2026-10-24T12:00:00+00:00",
+        "source": "arxiv",
+        "title": "Sample: On Small Language Model Agents for Scientific Literature Screening"
+      },
+      {
+        "entity_id": "software:github:sample-org/sample-agent-runtime",
+        "event_type": null,
+        "kind": "observation",
+        "occurred_at": "2026-09-15T03:00:00+00:00",
+        "source": "github_search",
+        "title": "sample-org/sample-agent-runtime"
+      },
+      {
+        "entity_id": "paper:arxiv:2607.09999",
+        "event_type": null,
+        "kind": "observation",
+        "occurred_at": "2026-07-30T00:00:00+00:00",
+        "source": "arxiv",
+        "title": "Sample historical backfill: Old paper on protein folding baselines"
+      },
+      {
+        "entity_id": "dataset:doi:10.1234/sample-dataset",
+        "event_type": null,
+        "kind": "observation",
+        "occurred_at": "2026-10-20T00:00:00+00:00",
+        "source": "fixture",
+        "title": "Sample dataset: multilingual short-text alignment (non-commercial)"
+      }
+    ],
+    "major_updates": [],
+    "new_discoveries": [
+      {
+        "bucket_reason": "new_entity",
+        "canonical_url": null,
+        "entity_id": "paper:arxiv:2610.01234",
+        "entity_type": "paper",
+        "events": [],
+        "evidence": [
+          {
+            "claim": "arxiv listing observed",
+            "independence_group": "arxiv",
+            "retrieved_at": "2026-10-26T00:00:00Z",
+            "status": "confirmed",
+            "url": "https://arxiv.org/abs/2610.01234"
+          }
+        ],
+        "first_seen_at": "2026-10-26T16:04:15+00:00",
+        "name": "Sample: On Small Language Model Agents for Scientific Literature Screening",
+        "pending_review": [],
+        "primary_industry": "AI4S",
+        "tags": [
+          "preprint",
+          "agent"
+        ]
+      },
+      {
+        "bucket_reason": "new_entity",
+        "canonical_url": null,
+        "entity_id": "software:github:sample-org/sample-agent-runtime",
+        "entity_type": "software",
+        "events": [],
+        "evidence": [
+          {
+            "claim": "github search result observed",
+            "independence_group": "github",
+            "retrieved_at": "2026-10-26T00:00:00Z",
+            "status": "confirmed",
+            "url": "https://github.com/sample-org/sample-agent-runtime"
+          }
+        ],
+        "first_seen_at": "2026-10-26T16:04:15+00:00",
+        "name": "sample-org/sample-agent-runtime",
+        "pending_review": [],
+        "primary_industry": "AI/Agent",
+        "tags": [
+          "oss",
+          "agent-runtime"
+        ]
+      },
+      {
+        "bucket_reason": "new_entity",
+        "canonical_url": null,
+        "entity_id": "paper:arxiv:2607.09999",
+        "entity_type": "paper",
+        "events": [],
+        "evidence": [
+          {
+            "claim": "arxiv listing observed (historical)",
+            "independence_group": "arxiv",
+            "retrieved_at": "2026-10-26T00:00:00Z",
+            "status": "confirmed",
+            "url": "https://arxiv.org/abs/2607.09999"
+          }
+        ],
+        "first_seen_at": "2026-10-26T16:04:15+00:00",
+        "name": "Sample historical backfill: Old paper on protein folding baselines",
+        "pending_review": [],
+        "primary_industry": "AI4S",
+        "tags": [
+          "preprint"
+        ]
+      },
+      {
+        "bucket_reason": "new_entity",
+        "canonical_url": null,
+        "entity_id": "dataset:doi:10.1234/sample-dataset",
+        "entity_type": "dataset",
+        "events": [],
+        "evidence": [
+          {
+            "claim": "dataset record observed",
+            "independence_group": "fixture",
+            "retrieved_at": "2026-10-26T00:00:00Z",
+            "status": "confirmed",
+            "url": "https://doi.example.org/10.1234/sample-dataset"
+          }
+        ],
+        "first_seen_at": "2026-10-26T16:04:15+00:00",
+        "name": "Sample dataset: multilingual short-text alignment (non-commercial)",
+        "pending_review": [],
+        "primary_industry": "AI4S",
+        "tags": [
+          "dataset",
+          "academic"
+        ]
+      }
+    ]
+  },
+  "budget": {
+    "caps": {
+      "cache_read_tokens": 0.0,
+      "cache_write_tokens": 0.0,
+      "cost_usd": 1.0,
+      "input_tokens": 0.0,
+      "output_tokens": 0.0,
+      "requests": 500.0
+    },
+    "hard_exceeded": false,
+    "open_reservations": 0,
+    "period": "daily",
+    "remaining": {
+      "cache_read_tokens": 0.0,
+      "cache_write_tokens": 0.0,
+      "cost_usd": 1.0,
+      "input_tokens": 0.0,
+      "output_tokens": 0.0,
+      "requests": 500.0
+    },
+    "reserved": {
+      "cache_read_tokens": 0.0,
+      "cache_write_tokens": 0.0,
+      "cost_usd": 0.0,
+      "input_tokens": 0.0,
+      "output_tokens": 0.0,
+      "requests": 0.0
+    },
+    "soft_exceeded": false,
+    "soft_pct": 80.0,
+    "used": {
+      "cache_read_tokens": 0.0,
+      "cache_write_tokens": 0.0,
+      "cost_usd": 0.0,
+      "input_tokens": 0.0,
+      "output_tokens": 0.0,
+      "requests": 0.0
+    }
+  },
+  "errors": [],
+  "handoffs": [
+    {
+      "handoff": {
+        "action": "Set research.llm_provider='openai_compatible' and the three env vars; confirm pricing on the provider billing page and set budget.prices.model.{input,output,cache_read,cache_write}_per_1m_tokens.",
+        "env_required": [
+          "RADAR_LLM_API_KEY",
+          "RADAR_LLM_BASE_URL",
+          "RADAR_LLM_MODEL"
+        ],
+        "provider": "llm.openai_compatible"
+      },
+      "provider": "llm",
+      "reason": "llm_provider is 'none'"
+    },
+    {
+      "handoff": {
+        "action": "entity is software/project with no explicit commercial/academic signal; set research.track_overrides.github:sample-org/sample-agent-runtime='commercial' or 'academic' to run L1.",
+        "display_name": "sample-org/sample-agent-runtime",
+        "entity_key": "github:sample-org/sample-agent-runtime"
+      },
+      "provider": "track_selection",
+      "reason": "ambiguous_track"
+    },
+    {
+      "handoff": {
+        "action": "entity is software/project with no explicit commercial/academic signal; set research.track_overrides.hackernews:42420001='commercial' or 'academic' to run L1.",
+        "display_name": "Show HN: Sample demo of a tiny fintech receipt reconciler",
+        "entity_key": "hackernews:42420001"
+      },
+      "provider": "track_selection",
+      "reason": "ambiguous_track"
+    },
+    {
+      "handoff": {
+        "action": "entity is software/project with no explicit commercial/academic signal; set research.track_overrides.hackernews:42410002='commercial' or 'academic' to run L1.",
+        "display_name": "Show HN: Sample acquired project (counter-evidence sample)",
+        "entity_key": "hackernews:42410002"
+      },
+      "provider": "track_selection",
+      "reason": "ambiguous_track"
+    }
+  ],
+  "meta": {
+    "as_of": "2026-10-26",
+    "baseline": true,
+    "generated_at": "2026-10-26T16:04:15.496434+00:00",
+    "mode": "offline",
+    "period": "daily",
+    "run_id": "radar-daily-2026-10-26T00:00:00+08:00-bef162663d3b",
+    "simulated_sample": true
+  },
+  "pending": [
+    {
+      "entity_id": null,
+      "note": "no confirmed identifier anchor (doi/arxiv/github/domain)",
+      "pending_id": "pend_b4f4c81dd47e7e29672c",
+      "reason": "ambiguous_identity",
+      "source_record_id": "hackernews|42420001",
+      "title": "Show HN: Sample demo of a tiny fintech receipt reconciler"
+    },
+    {
+      "entity_id": null,
+      "note": "no confirmed identifier anchor (doi/arxiv/github/domain)",
+      "pending_id": "pend_8f112f42296772d85c29",
+      "reason": "ambiguous_identity",
+      "source_record_id": "hackernews|42410002",
+      "title": "Show HN: Sample acquired project (counter-evidence sample)"
+    }
+  ],
+  "providers": {
+    "llm_provider": "none",
+    "search_provider": "none"
+  },
+  "sources": [
+    {
+      "live_tested": true,
+      "note": "Atom XML, no auth. Adapter parses real 200 on 2026-10-26. Default_off; bounded live smoke available.",
+      "source": "arxiv",
+      "status": "disabled"
+    },
+    {
+      "live_tested": true,
+      "note": "Anonymous Search bucket 10 req/min. Adapter parses real 200 on 2026-10-26. stars cumulative not delta.",
+      "source": "github_search",
+      "status": "disabled"
+    },
+    {
+      "live_tested": true,
+      "note": "Algolia REST JSON no auth. Adapter parses real 200 on 2026-10-26. Discussion volume != product success.",
+      "source": "hackernews",
+      "status": "disabled"
+    },
+    {
+      "live_tested": false,
+      "note": "Endpoint was probed by prior design research (mixed 403/429); this radar adapter not implemented or validated.",
+      "source": "openalex",
+      "status": "disabled"
+    },
+    {
+      "live_tested": false,
+      "note": "GraphQL v2 requires OAuth2; 401 without token. Commercial use requires written permission from [redacted] + attribution. No mirrors to bypass.",
+      "source": "producthunt",
+      "status": "disabled"
+    },
+    {
+      "live_tested": false,
+      "note": "Endpoint was probed by prior design research (Form D window total=19). This radar adapter is NOT implemented; live_tested=false. Form D is unregistered offering notice, not closed funding.",
+      "source": "sec_edgar_efds",
+      "status": "disabled"
+    },
+    {
+      "live_tested": false,
+      "note": "sample_n=6",
+      "source": "fixture",
+      "status": "ok"
+    }
+  ],
+  "window": {
+    "as_of": "2026-10-26T00:00:00+08:00",
+    "end": "2026-10-26T00:00:00+08:00",
+    "lookback_start": "2026-10-22T00:00:00+08:00",
+    "mode": "daily",
+    "start": "2026-10-25T00:00:00+08:00",
+    "timezone": "Asia/Shanghai"
+  }
+}

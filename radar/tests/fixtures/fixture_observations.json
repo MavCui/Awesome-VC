@@ -1,0 +1,149 @@
+{
+  "note": "Offline fixture. Sanitized; no real contacts/PII. Used for default offline demo and B tests. observed_at is re-stamped by the fixture adapter at load time.",
+  "observations": [
+    {
+      "source": "arxiv",
+      "native_id": "2610.01234v1",
+      "url": "https://arxiv.org/abs/2610.01234",
+      "title": "Sample: On Small Language Model Agents for Scientific Literature Screening",
+      "entity_type": "paper",
+      "source_updated": "2026-10-25T08:00:00Z",
+      "source_published": "2026-10-24T12:00:00Z",
+      "observed_at": "2026-10-26T00:00:00Z",
+      "canonical_url": "https://arxiv.org/abs/2610.01234",
+      "identifiers": {"arxiv": "2610.01234"},
+      "payload": {
+        "authors": ["Sample Author One", "Sample Author Two"],
+        "summary": "A preprint describing a small agent that screens literature. No commercial claim.",
+        "primary_category": "cs.CL"
+      },
+      "evidence": [
+        {"url": "https://arxiv.org/abs/2610.01234", "retrieved_at": "2026-10-26T00:00:00Z",
+         "claim": "arxiv listing observed", "status": "confirmed", "independence_group": "arxiv"}
+      ],
+      "primary_industry": "AI4S",
+      "tags": ["preprint", "agent"]
+    },
+    {
+      "source": "github_search",
+      "native_id": "900000001",
+      "url": "https://github.com/sample-org/sample-agent-runtime",
+      "title": "sample-org/sample-agent-runtime",
+      "entity_type": "software",
+      "source_updated": "2026-10-25T10:30:00Z",
+      "source_published": "2026-09-15T03:00:00Z",
+      "observed_at": "2026-10-26T00:00:00Z",
+      "canonical_url": "https://github.com/sample-org/sample-agent-runtime",
+      "identifiers": {"github": "sample-org/sample-agent-runtime"},
+      "payload": {
+        "description": "Sample open-source agent runtime. Stars are cumulative, not 90-day delta.",
+        "language": "Python",
+        "topics": ["agent", "llm"],
+        "stars_cumulative": 120,
+        "stars_is_cumulative_not_delta": true,
+        "fork": false,
+        "license": "Apache-2.0",
+        "homepage": null
+      },
+      "evidence": [
+        {"url": "https://github.com/sample-org/sample-agent-runtime", "retrieved_at": "2026-10-26T00:00:00Z",
+         "claim": "github search result observed", "status": "confirmed", "independence_group": "github"}
+      ],
+      "primary_industry": "AI/Agent",
+      "tags": ["oss", "agent-runtime"]
+    },
+    {
+      "source": "hackernews",
+      "native_id": "42420001",
+      "url": "https://news.ycombinator.com/item?id=42420001",
+      "title": "Show HN: Sample demo of a tiny fintech receipt reconciler",
+      "entity_type": "project",
+      "source_updated": "2026-10-25T11:00:00Z",
+      "source_published": "2026-10-25T11:00:00Z",
+      "observed_at": "2026-10-26T00:00:00Z",
+      "canonical_url": "https://news.ycombinator.com/item?id=42420001",
+      "identifiers": {"hn": "42420001"},
+      "payload": {
+        "points": 12,
+        "author": "sample_maker",
+        "num_comments": 4,
+        "points_are_cumulative_not_delta": true
+      },
+      "evidence": [
+        {"url": "https://news.ycombinator.com/item?id=42420001", "retrieved_at": "2026-10-26T00:00:00Z",
+         "claim": "Show HN observed; discussion volume != product success", "status": "confirmed", "independence_group": "hackernews"}
+      ],
+      "primary_industry": "FinTech",
+      "tags": ["show-hn", "fintech"]
+    },
+    {
+      "source": "arxiv",
+      "native_id": "2607.09999v1",
+      "url": "https://arxiv.org/abs/2607.09999",
+      "title": "Sample historical backfill: Old paper on protein folding baselines",
+      "entity_type": "paper",
+      "source_updated": "2026-08-01T00:00:00Z",
+      "source_published": "2026-07-30T00:00:00Z",
+      "observed_at": "2026-10-26T00:00:00Z",
+      "canonical_url": "https://arxiv.org/abs/2607.09999",
+      "identifiers": {"arxiv": "2607.09999"},
+      "payload": {
+        "authors": ["Old Author"],
+        "summary": "Out-of-window paper; should land in historical_backfills, not new_discoveries.",
+        "primary_category": "q-bio.BM"
+      },
+      "evidence": [
+        {"url": "https://arxiv.org/abs/2607.09999", "retrieved_at": "2026-10-26T00:00:00Z",
+         "claim": "arxiv listing observed (historical)", "status": "confirmed", "independence_group": "arxiv"}
+      ],
+      "primary_industry": "AI4S",
+      "tags": ["preprint"]
+    },
+    {
+      "source": "hackernews",
+      "native_id": "42410002",
+      "url": "https://news.ycombinator.com/item?id=42410002",
+      "title": "Show HN: Sample acquired project (counter-evidence sample)",
+      "entity_type": "project",
+      "source_updated": "2026-10-25T09:00:00Z",
+      "source_published": "2026-10-25T09:00:00Z",
+      "observed_at": "2026-10-26T00:00:00Z",
+      "canonical_url": "https://news.ycombinator.com/item?id=42410002",
+      "identifiers": {"hn": "42410002"},
+      "payload": {
+        "points": 5,
+        "author": "sample_maker2",
+        "num_comments": 1,
+        "points_are_cumulative_not_delta": true
+      },
+      "evidence": [
+        {"url": "https://news.ycombinator.com/item?id=42410002", "retrieved_at": "2026-10-26T00:00:00Z",
+         "claim": "HN post title contains 'acquired' — counter-evidence must surface", "status": "unknown", "independence_group": "hackernews"}
+      ],
+      "primary_industry": "AI/Agent",
+      "tags": ["show-hn", "counter-evidence-sample"]
+    },
+    {
+      "source": "fixture",
+      "native_id": "ds-sample-0001",
+      "url": "https://doi.example.org/10.1234/sample-dataset",
+      "title": "Sample dataset: multilingual short-text alignment (non-commercial)",
+      "entity_type": "dataset",
+      "source_updated": "2026-10-25T07:00:00Z",
+      "source_published": "2026-10-20T00:00:00Z",
+      "observed_at": "2026-10-26T00:00:00Z",
+      "canonical_url": "https://doi.example.org/10.1234/sample-dataset",
+      "identifiers": {"doi": "10.1234/sample-dataset"},
+      "payload": {
+        "summary": "Sample non-commercial dataset. No revenue/funding implied.",
+        "license": "CC-BY-4.0"
+      },
+      "evidence": [
+        {"url": "https://doi.example.org/10.1234/sample-dataset", "retrieved_at": "2026-10-26T00:00:00Z",
+         "claim": "dataset record observed", "status": "confirmed", "independence_group": "fixture"}
+      ],
+      "primary_industry": "AI4S",
+      "tags": ["dataset", "academic"]
+    }
+  ]
+}

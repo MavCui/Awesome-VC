@@ -1,0 +1,47 @@
+{
+  "version": "1",
+  "updated_at": "2026-10-26",
+  "note": "Provider registry. C-facing row: source (=provider name), family, status, endpoint, live_tested, note. configured=false when auth_env missing -> enrich returns not_configured handoff. Null prices block calls (PriceNotConfigured); we never assume $0 for token/query usage.",
+  "providers": [
+    {
+      "source": "llm.openai_compatible",
+      "family": "llm",
+      "status": "permission_required",
+      "endpoint": "{RADAR_LLM_BASE_URL}/chat/completions",
+      "live_tested": false,
+      "note": "OpenAI-compatible chat completions. Auth from RADAR_LLM_API_KEY; base URL from RADAR_LLM_BASE_URL (default https://api.openai.com/v1); model from RADAR_LLM_MODEL. Adapter implemented but unconfigured by default. Null model/input/output prices block calls.",
+      "adapter_implemented": true,
+      "permission": "api_key_required",
+      "auth_env": "RADAR_LLM_API_KEY",
+      "base_url_env": "RADAR_LLM_BASE_URL",
+      "default_base_url": "https://api.openai.com/v1",
+      "model_env": "RADAR_LLM_MODEL",
+      "pricing": {
+        "input_per_1m_tokens": null,
+        "output_per_1m_tokens": null,
+        "cache_read_per_1m_tokens": null,
+        "cache_write_per_1m_tokens": null
+      },
+      "handoff": {
+        "env_required": ["RADAR_LLM_API_KEY", "RADAR_LLM_BASE_URL", "RADAR_LLM_MODEL"],
+        "docs": "Set an OpenAI-compatible endpoint. Confirm pricing on provider billing page and set budget.prices.model.{input,output,cache_read,cache_write}_per_1m_tokens. Worst-case output tokens reserved up-front."
+      }
+    },
+    {
+      "source": "search.serper",
+      "family": "web_search",
+      "status": "permission_required",
+      "endpoint": "https://google.serper.dev/search",
+      "live_tested": false,
+      "note": "Serper.dev Google SERP. Auth from RADAR_SEARCH_API_KEY. Used for L1/L2 independent-source and counter-evidence lookups only; L0 never calls search. Null per-request price blocks calls.",
+      "adapter_implemented": true,
+      "permission": "api_key_required",
+      "auth_env": "RADAR_SEARCH_API_KEY",
+      "pricing": {"usd_per_request": null},
+      "handoff": {
+        "env_required": ["RADAR_SEARCH_API_KEY"],
+        "docs": "Set RADAR_SEARCH_API_KEY and budget.prices.search.usd_per_request to confirmed tier. Multilingual CN/EN/other-script queries sent as-is; no keyword-only diligence."
+      }
+    }
+  ]
+}

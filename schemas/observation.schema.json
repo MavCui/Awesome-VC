@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://awesome-vc.local/schemas/observation.schema.json",
+  "title": "Observation",
+  "type": "object",
+  "required": ["source", "url", "title", "entity_type", "observed_at", "evidence"],
+  "properties": {
+    "source": { "type": "string", "minLength": 1 },
+    "native_id": { "type": ["string", "null"] },
+    "url": { "type": "string", "format": "uri" },
+    "title": { "type": "string" },
+    "entity_type": { "enum": ["company", "project", "paper", "dataset", "software"] },
+    "source_updated": { "type": ["string", "null"], "description": "RFC3339; never inferred from fetch time" },
+    "source_published": { "type": ["string", "null"] },
+    "observed_at": { "type": "string", "description": "RFC3339 UTC ingestion time" },
+    "canonical_url": { "type": ["string", "null"] },
+    "identifiers": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "description": "doi / arxiv / github / domain strong anchors"
+    },
+    "payload": { "type": "object" },
+    "evidence": { "type": "array", "items": { "$ref": "evidence.schema.json" } },
+    "primary_industry": { "type": ["string", "null"] },
+    "tags": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

@@ -17,6 +17,161 @@
 
 ---
 
+## VC project radar — deterministic daily/weekly runner (start here)
+
+A stdlib-only Python CLI (`python -m radar`) that turns public open sources into a
+**research-priority queue**, not an investment recommendation. It ships an offline
+fixture that runs with zero network by default; live sources require explicit
+`--live` **and** a per-source enabled flag in config.
+
+架构见 [`docs/architecture.svg`](docs/architecture.svg)（目标架构示意，非已部署状态）。
+示例公开报告见 [`examples/sample_report.html`](examples/sample_report.html)。
+
+### Quick start (offline, deterministic)
+
+```bash
+# 1) offline deterministic sample — no network, no keys
+python -m radar daily --as-of 2026-10-26
+
+# 2) check resolved config + provider/budget status (never prints secrets)
+python -m radar check-config
+
+# 3) weekly window (7-day aggregation, deduplicated in the durable store)
+python -m radar weekly --as-of 2026-10-26
+
+# 4) re-render a checkpointed run offline (explicit --out), or correct an entity
+python -m radar replay --run-id <run_id> --out ./out
+python -m radar correct --entity-id <entity_id> --reason "manual fix" \
+  --patch '{"primary_industry":"Robotics"}' --store ~/.local/share/awesome-vc/radar.sqlite3
+
+# 5) list source adapters and their real implemented/validated status
+python -m radar registry
+```
+
+Outputs go to a private store **outside the repo** (default
+`~/.local/share/awesome-vc/radar.sqlite3` and `…/out/`). The runner refuses any
+store/report path that resolves inside the repo.
+
+What each run produces:
+- three buckets — **new discoveries / major updates / historical backfills**;
+- a **pending** uncertainty queue (ambiguous identity is never force-merged into a
+  false canonical entity);
+- a **handoff** research queue for bilingual China/global deep research;
+- a **source/provider status** panel that honestly shows `not_configured`;
+- a **budget ledger** with daily/weekly request + token caps and soft/hard stops.
+
+A run id is derived from `mode + window + a fingerprint of enabled sources and
+research providers`. Re-running the same (window, config) is idempotent — the run
+is flagged `redelivered` and no duplicate rows are written. Enabling a new source
+yields a **new** run id so newly discovered entries are not falsely suppressed.
+
+### Honest constraints (read before assuming)
+
+- **Offline by default.** The checked-in sample is a *simulated, sanitized*
+  fixture (`examples/fixture_offline.json`); it is **not** live-crawled data.
+  Real network adapters are registered separately; see `python -m radar registry`,
+  which separates `adapter_implemented` (this code exists), `adapter_validated`
+  (this code ran the endpoint on a bounded sample), and `endpoint_probed` (a prior
+  design-research HTTP reachability check — does **not** imply this collector
+  parses it).
+- **No free-all guarantee.** "Open/public" does not mean unlimited runtime:
+  per-source request budgets, rate-limit backoff and a hard cap are enforced by
+  the budget ledger. Commercial databases require an explicit license and are not
+  bundled.
+- **Absence is not a negative.** "No repo / no filing / no press" is recorded as
+  unknown / N/A, never scored as a weak signal.
+- **Privacy gate.** Business/academic contact strings that are *publicly posted*
+  are stored privately and **redacted recursively** before any public report is
+  written; they never appear in public HTML/JSON or in git. Private store, reports
+  and logs live outside the repo and are excluded from version control.
+- **No scheduler installed.** Daily/weekly entries are fixed-window runs; the
+  snippets under `integrations/radar/` are **disabled historical templates** —
+  this implementation does not enable or activate any job.
+- **Live status is environment-dependent.** The arxiv / GitHub / HN adapters were
+  parsed successfully on prior bounded live samples, but the current hardened
+  smoke run cannot reach the network from this sandbox (DNS / egress blocked —
+  no bypass attempted). Treat adapters as **parser-validated historically**, not as
+  a final production e2e test. `python -m radar registry` separates
+  `adapter_validated` (past bounded sample) from any current-live claim; the
+  checked-in sample is offline and **not** a live result.
+
+### Config, private state, budget
+
+Config keys: `mode`, `timezone`, `lookback_days`, `store.path`, `security.*`,
+`sources.{default_enabled, per_source}`, `research.{search_provider,
+llm_provider, llm_model}`, `output.dir`, `budget.{soft_pct, hold_stages, daily,
+weekly, prices}`. Defaults live in `config/default.json`.
+
+- Budget ledger carries per-stage request/token usage. A **null price blocks the
+  paid call** (`PriceNotConfigured`) — token/query usage is never assumed to be
+  $0. A hard cap raises `BudgetExceeded`; a soft stop holds L1/L2. Set explicit
+  token caps and confirmed provider prices before live runs.
+- Providers are configured but **not exercised live** by default (no keys in this
+  repo). The LLM provider is an OpenAI-compatible chat endpoint; the search
+  provider is Serper SERP. Models are configured, real calls are not tested here.
+
+#### Live example (opt-in, not default)
+
+`.env` is **not auto-loaded** by the runner; export the variables yourself, then
+pass `--live` and enable sources in a config file:
+
+```bash
+cp .env.example .env          # template only; export what you need
+export RADAR_LLM_API_KEY=...  RADAR_LLM_BASE_URL=https://api.openai.com/v1 \
+       RADAR_LLM_MODEL=gpt-4o-mini RADAR_SEARCH_API_KEY=...
+python -m radar daily --as-of 2026-10-26 --live --config my_live.json
+```
+
+`my_live.json` must set `mode: "live"` and enable each source you actually want.
+Until `budget.prices.model.*_per_1m_tokens` and `budget.prices.search.usd_per_request`
+are set to confirmed values, paid calls are blocked by design. A safe starting
+template (prices left `null` so paid calls stay blocked until you fill them in):
+
+```jsonc
+{
+  "mode": "live",
+  "timezone": "Asia/Shanghai",
+  "research": {
+    "search_provider": "serper",
+    "llm_provider": "openai_compatible",
+    "llm_model": "gpt-4o-mini"
+  },
+  "sources": {
+    "default_enabled": false,
+    "per_source": { "arxiv": { "enabled": true }, "github_search": { "enabled": true } }
+  },
+  "budget": {
+    "daily":   { "requests": 500,   "input_tokens": 200000, "output_tokens": 50000,  "cost_usd": 1.0 },
+    "weekly":  { "requests": 2000, "input_tokens": 1000000, "output_tokens": 200000, "cost_usd": 5.0 },
+    "prices": {
+      "search": { "usd_per_request": null },
+      "model":  { "input_per_1m_tokens": null, "output_per_1m_tokens": null,
+                  "cache_read_per_1m_tokens": null, "cache_write_per_1m_tokens": null }
+    }
+  }
+}
+```
+
+For a free-source-only quick start, drop the `research` block (providers stay
+`none`) and enable just `arxiv` / `github_search` / `hackernews` — these need no
+key and make no paid calls.
+
+### Tests
+
+```bash
+# unit + integration + source + core suites:
+python -m pytest tests/ radar/tests/ -q
+
+# pytest is a dev dependency; with only the stdlib, run:
+python -m unittest discover -s tests -p 'test_*.py' -v
+python -m unittest discover -s radar/tests -p 'test_*.py' -v
+```
+
+The `tests/` suite uses injected doubles for branch coverage and a separate
+real-integration file that runs the offline CLI end-to-end against the durable store.
+
+---
+
 ## Why this exists
 
 Early-stage sourcing is a **repetitive information pipeline** dressed up as taste:
@@ -25,16 +180,22 @@ funding filings, open ten browser tabs per company, and still write a memo
 full of politely rounded numbers.
 
 **Awesome VC turns the repeatable part into agent skills and keeps the
-judgment with you.** It is one domain-keyed candidate pool, a set of
-portable `SKILL.md` playbooks, and small auditable scripts that run the same
-way in the Doubao agent, Claude Code, Codex or Cursor.
+judgment with you.** The radar above automates the repeatable discovery loop;
+the legacy skills below are manual playbooks for the parts that still need a human.
 
 > All outputs are **research drafts for human decision-making**. This kit
 > does not make investment recommendations and never fabricates a fact:
 > every figure is `CONFIRMED` (with a source URL), `ESTIMATED` (with
 > reasoning), or explicitly `NOT FOUND`.
 
-## The pipeline
+## Legacy skills & pipeline (historical, manual utilities)
+
+> **These predate the radar runner.** They are manual historical utilities and do
+> **not** share the radar's SSRF-safe fetch, budget ledger, checkpoint/idempotency
+> or private-store guarantees. Do **not** import or reuse their pool/network code
+> inside `radar/`. The PH mirror shipped under `data/` is a historical snapshot
+> example — **not** a general commercial-licensed source, and not a bypass for
+> Product Hunt's commercial terms.
 
 ```
  SOURCING                 SCREEN                  SCORE                   DECIDE
@@ -51,17 +212,15 @@ way in the Doubao agent, Claude Code, Codex or Cursor.
 
 Full SOP: [`pipeline/triage_workflow.md`](pipeline/triage_workflow.md).
 
-## What's inside
+### Private sourcing skills (manual; historical examples)
 
-### 🔭 Private sourcing skills (built here, free data sources)
-
-| Skill | What it does | Live source |
+| Skill | What it does | Source caveat |
 |---|---|---|
-| [`vc-ph-snapshot`](skills/vc-ph-snapshot/) | Pulls the PH weekly/monthly leaderboard, resolves real company domains, classifies launches as **incumbent feature / v2+ iteration / indie startup**, pushes indies to the pool | hunted.space mirror (PH itself is Cloudflare-protected — grade documented in the skill) |
-| [`vc-yc-batch`](skills/vc-yc-batch/) | Ingests a whole YC batch (`S26`, `W26`, `F25`, `X25`): one-liner, site, tags, regions, team size, **founder name/LinkedIn/X/bio** | yc-oss static mirror + public YC company pages |
-| [`vc-company-enrich`](skills/vc-company-enrich/) | Builds one evidence-graded company profile: positioning, socials, **GitHub org + 90-day velocity**, **SEC Form D** filings; paid adapters (Harmonic/Crunchbase) slot in when keys exist | company site · GitHub API · SEC EDGAR |
+| [`vc-ph-snapshot`](skills/vc-ph-snapshot/) | Pulls a PH weekly/monthly leaderboard, resolves company domains, classifies launches | Uses a community mirror because producthunt.com is Cloudflare-protected; grade documented in the skill. **Product Hunt commercial use requires written permission from hello@producthunt.com + attribution; no scraping/mirror to bypass.** |
+| [`vc-yc-batch`](skills/vc-yc-batch/) | Ingests a YC batch into one-liners, site, tags, team size | Static mirror + public YC company pages; historical example only |
+| [`vc-company-enrich`](skills/vc-company-enrich/) | Builds an evidence-graded company profile | Paid adapters (Harmonic/Crunchbase) are **unimplemented stubs** — they return `NOT FOUND` and do **not** call those services even when a key/price is configured. They are placeholders, not working integrations. |
 
-### 🧭 Curated vendor skills (audited & adapted, not blindly installed)
+### Curated vendor skills (audited & adapted, not blindly installed)
 
 | Package | Adapted from | Role |
 |---|---|---|
@@ -76,35 +235,14 @@ Full SOP: [`pipeline/triage_workflow.md`](pipeline/triage_workflow.md).
 > source, yc-oss mirror, evidence validator) shaped this kit. Every upstream
 > asset was read and audited first — see [`SKILLS_AUDIT.md`](SKILLS_AUDIT.md).
 
-## 60-second demo (real data, 2026-09)
-
-```bash
-# Product Hunt monthly top → resolved domains → classified → candidate pool
-python skills/vc-ph-snapshot/scripts/fetch_hunted.py --period monthly --month 2026-09
-python skills/vc-ph-snapshot/scripts/classify.py \
-  --snapshot data/snapshots/ph/monthly_2026-09.json
-#   {'indie_startup': 5, 'needs_human_review': 2, 'incumbent_feature': 1}
-
-# YC Summer 2025 → companies + founders
-python skills/vc-yc-batch/scripts/fetch_batch.py --batch S25 --limit 5
-#   Stormy · stormy.ai · Robert Lukoszko (linkedin.com/in/karmedge) …
-
-# Enrich any company → website, GitHub 90-day velocity, SEC Form D
-python skills/vc-company-enrich/scripts/enrich.py --domain mastra.ai --name Mastra
-#   grade=medium · 100 repos · 27 active in 90d · ~28.8k stars on active repos
-```
-
-A complete worked memo (Mastra, verdict **TRACK**, every gap stated as NOT
-FOUND): [`data/memos/example-mastra.md`](data/memos/example-mastra.md).
-
 ## Install
 
-No build step, Python 3 standard library only.
+No build step, Python 3 standard library only for the radar.
 
 ```bash
-git clone https://github.com/ZhanlinCui/Awesome-VC.git
-cd Awesome-VC
-python -m py_compile skills/vc-*/scripts/*.py pipeline/*.py   # optional smoke
+git clone https://github.com/ZhanlinCui/Awesome-VC.git awesome-vc
+cd awesome-vc
+python -m radar check-config     # smoke: resolves offline config
 ```
 
 ### As agent skills
@@ -116,48 +254,45 @@ The kit follows the open [Agent Skills](https://agentskills.sh) convention
   ```bash
   mkdir -p ~/.claude/skills
   for d in skills/vc-*; do ln -s "$(pwd)/$d" ~/.claude/skills/; done
-  # vendor skills if you want them too:
-  for d in skills/vendor/*; do ln -s "$(pwd)/$d" ~/.claude/skills/; done
   ```
 - **Doubao agent** — copy / symlink the same directories into your user
-  skills directory; the Python scripts and schemas work unchanged. Host-only
-  pieces (scheduled jobs) live under `integrations/doubao/`.
+  skills directory. Host-only pieces live under `integrations/`.
 
-Optional environment:
+Optional environment (manual; nothing auto-loads):
 
 ```bash
-cp .env.example .env        # GITHUB_TOKEN (5000 req/h), HARMONIC_API_KEY, CRUNCHBASE_API_KEY
+cp .env.example .env   # RADAR_LLM_API_KEY / RADAR_SEARCH_API_KEY / ...
 ```
 
-Everything works without keys at reduced rate limits / with paid fields
-returning `NOT FOUND`.
+The optional paid adapters are unimplemented stubs: they return `NOT FOUND` and do
+not call those services, regardless of whether a key/price is configured.
 
-## Scheduling
+## Scheduling (historical templates; nothing enabled)
 
-| Job | Cadence | Notes |
+| Job | Cadence | Note |
 |---|---|---|
-| PH weekly digest | Mondays 08:00 CST | `integrations/doubao/cron_ph_daily.md` |
-| PH monthly digest | 1st of month 08:00 CST | same skill, `--period monthly` |
-| YC batch ingest | 4 Demo-Day windows/year | `integrations/doubao/cron_yc_quarterly.md`; verify exact dates each cycle |
-| Tracked-company refresh | daily 07:30 CST (optional) | longlisted+ companies re-enriched; changes surface in the digest |
+| radar daily | manual / your own cron | see disabled `integrations/radar/cron_examples.disabled.md` |
+| legacy PH digest | Mondays 08:00 CST | historical template `integrations/doubao/cron_ph_daily.md` — not installed |
+| legacy YC batch ingest | 4 Demo-Day windows/year | historical; verify dates each cycle |
 
-Claude Code/Cursor users can drive the same scripts from cron or GitHub
-Actions instead — the scheduling layer is deliberately not in the skills.
+No scheduler ships enabled. Claude Code/Cursor users can drive the same scripts
+from cron or GitHub Actions themselves.
 
 ## Repository layout
 
 ```
+radar/                     # deterministic runner (CLI / store / budget / report)
+config/default.json        # offline defaults
+docs/architecture.svg      # target architecture (schematic)
+examples/                  # sanitized offline sample report + fixture
+integrations/radar/        # DISABLED scheduling templates
 skills/
-  vc-ph-snapshot/          # PH leaderboard → triage (scripts + reference + examples)
-  vc-yc-batch/             # full YC batch → founder-linked candidates
-  vc-company-enrich/       # unified evidence-graded profile + paid adapters stub
+  vc-ph-snapshot/          # legacy PH triage (historical)
+  vc-yc-batch/             # legacy YC batch ingest
+  vc-company-enrich/       # legacy evidence profile + paid stubs
+  vc-project-radar/        # this radar's skill card
   vendor/                  # 4 audited, adapted upstream packages (NOTICE/LICENSE)
-pipeline/
-  triage_workflow.md       # the canonical sourcing→decide SOP
-  candidate_pool.schema.json
-  pool.py                  # append-only, domain-deduped candidate ledger
-data/                      # example outputs from real runs (gitignorable)
-integrations/doubao/       # cron query templates + runbook
+pipeline/                  # legacy SOP + candidate ledger
 assets/                    # cover artwork
 ```
 
@@ -165,19 +300,22 @@ assets/                    # cover artwork
 
 - Every external fact carries a source URL, access date and a state; two
   conflicting figures are both kept, never averaged.
-- "No GitHub / no Form D / no press" is recorded — **absence is signal**.
-- Scripts identify themselves via User-Agent, are single-threaded with polite
-  delays, read only public data, never bypass CAPTCHAs, and never auto-send
-  outreach.
-- Every vendor skill has `x-audit` frontmatter; the unlicensed personal
-  project was method-re-authored rather than copied.
+- "No GitHub / no Form D / no press" is recorded as **unknown / not_applicable**,
+  not as a negative signal — absence is not proof of a weak company.
+- Scripts identify themselves via User-Agent, are polite, read only public data,
+  never bypass CAPTCHAs, and never auto-send outreach.
+- Public reports are escaped HTML + JSON: non-http(s) URLs render as inert text,
+  contacts/secrets/local paths are redacted, and the private store lives outside
+  the repo and is git-excluded.
+
+---
 
 ## Roadmap
 
 - [ ] `vc-thesis-sourcing`: thesis.yaml + X/GitHub/HN/arXiv cross-source matcher
 - [ ] Backtest harness (score at cutoff date vs outcomes)
-- [ ] Optional official Product Hunt GraphQL adapter
-- [ ] GitHub Actions workflow pack
+- [ ] Official Product Hunt GraphQL adapter **only after written commercial permission**
+- [ ] GitHub Actions workflow pack (human-approved)
 
 ## License
 

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://awesome-vc.local/schemas/event.schema.json",
+  "title": "CanonicalEvent",
+  "type": "object",
+  "required": ["canonical_event_id", "entity_id", "event_type", "linked_observations"],
+  "properties": {
+    "canonical_event_id": { "type": "string", "description": "hash(entity_id|event_type|date|round|amount)" },
+    "entity_id": { "type": "string" },
+    "event_type": { "type": "string" },
+    "occurred_at": { "type": ["string", "null"] },
+    "occurred_precision": { "enum": ["day", "month", "year"] },
+    "announcement_at": { "type": ["string", "null"] },
+    "amount": { "type": ["number", "null"] },
+    "currency": { "type": ["string", "null"] },
+    "status": { "type": "string" },
+    "linked_observations": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

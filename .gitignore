@@ -11,6 +11,30 @@ __pycache__/
 # Local run caches (snapshots/profiles can be regenerated)
 data/.cache/
 
+# Radar private state (store, reports, logs — never git-tracked)
+# Broad: any local sqlite/db/journal/log file is a runtime artifact, regardless
+# of name; private_run/ and reports/ dirs excluded. Tracked historical data
+# (e.g. data/candidates.jsonl) and sanitized examples/ are NOT matched.
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.sqlite-*
+*.db
+*.db-*
+*.log
+reports/
+radar_state/
+private_run/
+
+# Python test cache
+.pytest_cache/
+
+# Render/screenshot scratch (not deliverables)
+_shots/
+**/_shots/
+examples/_sample_out/
+examples/_sample.sqlite3
+
 # OS/editor
 .DS_Store
 *.swp

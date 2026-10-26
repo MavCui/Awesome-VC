@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://awesome-vc.local/schemas/entity.schema.json",
+  "title": "Entity",
+  "type": "object",
+  "required": ["entity_id", "entity_type", "name"],
+  "properties": {
+    "entity_id": { "type": "string", "description": "entity_type:anchor" },
+    "entity_type": { "enum": ["company", "project", "paper", "dataset", "software"] },
+    "name": { "type": "string" },
+    "aliases": { "type": "array", "items": { "type": "string" } },
+    "official_domain": { "type": ["string", "null"] },
+    "identifiers": { "type": "object", "additionalProperties": { "type": "string" } },
+    "primary_industry": { "type": ["string", "null"] },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "business_stage": { "type": ["string", "null"] },
+    "first_seen_at": { "type": "string" },
+    "events": { "type": "array", "items": { "$ref": "event.schema.json" } }
+  },
+  "additionalProperties": false
+}
