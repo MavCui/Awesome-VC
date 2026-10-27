@@ -95,6 +95,19 @@ yields a **new** run id so newly discovered entries are not falsely suppressed.
   `adapter_validated` (past bounded sample) from any current-live claim; the
   checked-in sample is offline and **not** a live result.
 
+### Sources & channels
+
+The canonical list of 64 discovery channels (8 China DB, 9 overseas DB, 11
+China media, 11 overseas media, 16 regional, 3 investor directories, 4
+verification, 2 vertical) with exact URL / family / use, plus the free-public
+vs licensed boundary, family reprint mappings, and the day/week
+industry×region×stage query flow, lives in
+[`skills/vc-project-radar/SKILL.md`](skills/vc-project-radar/SKILL.md#基础设施与信息源--infrastructure--sources).
+Machine-readable registry rows are in `registry.web_discovery_targets` — note
+these are **registered targets**, not wired adapters: only arxiv / GitHub /
+HN have bounded adapters (default off); the rest are opened by the host agent
+when a real search/deepsearch provider is configured.
+
 ### Config, private state, budget
 
 Config keys: `mode`, `timezone`, `lookback_days`, `store.path`, `security.*`,

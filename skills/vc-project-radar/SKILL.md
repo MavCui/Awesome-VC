@@ -76,6 +76,218 @@ durable private store outside the repo:
 7. Recursively redact contacts/secrets, then write escaped HTML + JSON.
 8. Persist a run checkpoint so `replay --run-id` re-renders offline.
 
+## 基础设施与信息源 / Infrastructure & Sources
+
+### Free public vs licensed boundary
+
+- **Free/open public** sources (arxiv, GitHub anonymous search, HackerNews
+  Algolia, and the media/news sites below) are candidate *discovery surfaces*.
+  A public URL does **not** mean connected or licensed — "has URL" ≠ "adapter
+  wired" ≠ "live-tested".
+- **Licensed / paid databases** (Crunchbase, PitchBook, CB Insights, Tracxn,
+  Dealroom, Preqin, Harmonic, IT桔子/鲸准/清科/CVSource etc.) require an
+  account/token and confirmed per-call or subscription price. Until a price is
+  configured the budget ledger blocks the call (`PriceNotConfigured`); free
+  open data is never assumed to be $0 runtime. No bypass of paywalls, no
+  scraping around CAPTCHAs, no auto-outreach, no founder contact harvesting.
+
+### Adapter reality vs registered targets
+
+Currently shipped adapters (bounded, parser-validated historically; current
+sandbox network egress blocked — see registry):
+
+| source | family | status |
+|---|---|---|
+| `arxiv` | preprint | adapter implemented + parser-validated on a prior sample; default off |
+| `github_search` | developer_signal | same; anonymous 10 req/min; default off |
+| `hackernews` | tech_community | same; default off |
+| `fixture` | offline_test | local sanitized observations; default on offline, excluded in live unless `include_in_live=true` |
+
+Everything in the tables below is a **registered web-discovery target**
+(`registry.web_discovery_targets`) — a known URL/family for the host's
+deep-research step. Status today: **not implemented as an adapter, not
+live-tested, disabled by default** (`untested` / `default off`). The radar
+CLI itself does **not** auto-scan these sites: a plain `python -m radar daily`
+runs only the implemented adapters (arxiv / GitHub / HN, when enabled) plus the
+offline fixture. The registered targets are opened by the **host agent** when a
+real search/deepsearch provider is configured; otherwise they remain a handoff /
+pending item, never an assumed result.
+
+### Technical / research sources (no new adapter claims)
+
+These are the underlying technical/research surfaces; only arxiv / GitHub /
+HN have the bounded adapters above. OpenAlex has no adapter yet and is listed
+for reference only.
+
+| name | url | family | adapter |
+|---|---|---|---|
+| arXiv | https://arxiv.org/ | preprint | bounded parser adapter (above) |
+| GitHub | https://github.com/ | developer_signal | bounded anonymous search adapter (above) |
+| Hacker News | https://news.ycombinator.com/ | tech_community | bounded Algolia search adapter (above) |
+| OpenAlex | https://openalex.org/ | preprint | no adapter; polite-pool candidate only |
+
+### When a real host search/deepsearch IS configured (day & week, not just 3 tech sources)
+
+The daily/weekly loop is not limited to arxiv/GitHub/HN. With a real web-search
+provider configured (and token caps + prices set), the agent:
+
+1. Builds queries as **industry × region × stage × fixed recent window** across
+   the relevant media groups below, in the source language (Chinese, English,
+   Japanese 資金調達, etc.), using multilingual actual web search.
+2. Opens the original page via host browser/fetch (allowed), records the
+   source URL, `source_published`/`source_updated` and retrieved_at.
+3. Corroborates the company / investor against the verification URLs and the
+   company's / investor's own newsroom or portfolio page.
+4. Runs canonical entity/event dedup (by DOI/arxiv/github/domain anchors;
+   ambiguous identity → pending).
+5. Runs counter-evidence queries (closure / acquired / pivot) for each name.
+
+When the search/deepsearch provider is missing, the run still produces L0 from
+configured sources and surfaces `not_configured` + a handoff item "待执行" —
+**never** fabricated results.
+
+**Query examples (templates; fill industry/region/stage/dates):**
+
+- `site:36kr.com {行业} {阶段} 融资 {start}..{end}`
+- `site:cyzone.cn {行业} {region} 天使轮 OR 种子轮 {start}..{end}`
+- `site:techcrunch.com {industry} {region} seed funding {start}..{end}`
+- `site:initial.inc OR site:startup-db.com {industry} 資金調達 {region} {stage} {start}..{end}`
+- counter-evidence: `"{company name}" closed OR acquired OR shutdown {start}..{end}`
+
+Every query carries a **stage** term (e.g. seed/天使轮/Series A/A轮) plus
+industry, region, and the fixed date window — including the China variants.
+
+**Page indexed / publish date ≠ event date.** The search result's indexed date
+and the article's publish date are recorded as `source_published`/
+`source_updated`/retrieved_at only; the actual funding/launch event date is
+read from the article body. Never backdate an event to the page date.
+
+### Family mapping (original vs reprint / syndication — not independent)
+
+PR syndication and reposts share a family and are **not** counted as independent
+corroboration: 36氪↔pitchhub, cyzone↔bestla(睿兽), pedata↔pedaily(投资界),
+chinaventure↔CVSource(投中数据), TechCrunch↔StrictlyVC, Crunchbase↔Crunchbase
+News. Business Wire / PR Newswire / PR Newswire中文 are company press releases —
+always read the issuer, never treat as independent evidence.
+
+### 中国数据库 / China databases
+
+| name | url | family | use |
+|---|---|---|---|
+| 36氪创投 | https://pitchhub.36kr.com/investevent?pageNo=1 | 36kr | 融资事件候选 |
+| IT桔子 | https://www.itjuzi.com/ | itjuzi | 企业与融资数据库 |
+| 鲸准 | https://www.jingdata.com/ | jingdata | 企业与融资数据库 |
+| 睿兽 | https://bestla.cyzone.cn/ | cyzone | 创业与融资数据库 |
+| 烯牛 | https://www.xiniudata.com/ | xiniudata | 企业与融资数据库 |
+| 清科 | https://max.pedata.cn/ | pedata | 股权投资数据库 |
+| CVSource | https://data.cvsource.com.cn/ | chinaventure | 股权投资数据库 |
+| 铅笔道Pro | https://www.pencilnews.cn/intel-pro-hub.html | pencilnews | 创业项目情报 |
+
+### 海外数据库 / Overseas databases
+
+| name | url | family | use |
+|---|---|---|---|
+| Crunchbase | https://www.crunchbase.com/ | crunchbase | 企业与融资数据库 |
+| PitchBook | https://pitchbook.com/ | pitchbook | 私募市场数据库 |
+| Dealroom | https://dealroom.co/ | dealroom | 创业生态与融资数据库 |
+| Tracxn | https://tracxn.com/ | tracxn | 企业与融资数据库 |
+| CB Insights | https://www.cbinsights.com/ | cbinsights | 企业与市场情报 |
+| Harmonic | https://harmonic.ai/ | harmonic | 创业公司数据库；不是同名数学AI网站 |
+| Preqin | https://www.preqin.com/data/venture-capital | preqin | 创投基金与市场数据库 |
+| Beauhurst | https://www.beauhurst.com/ | beauhurst | 英国企业与融资数据库 |
+| Seedtable | https://seedtable.com/ | seedtable | 创业公司候选目录 |
+
+### 中国媒体 / China media
+
+| name | url | family | use |
+|---|---|---|---|
+| 36氪 | https://www.36kr.com/ | 36kr | 创业与融资新闻 |
+| 创业邦 | https://www.cyzone.cn/ | cyzone | 创业与融资新闻 |
+| 投资界 | https://www.pedaily.cn/ | pedata | 股权投资新闻 |
+| 投资界每周融资 | https://www.pedaily.cn/weeklyinvest/ | pedata | 每周融资线索；回查原文 |
+| 投中 | https://www.chinaventure.com.cn/ | chinaventure | 投资与融资新闻 |
+| 猎云 | https://lieyunpro.com/ | lieyun | 创业与融资新闻 |
+| 铅笔道 | https://www.pencilnews.cn/ | pencilnews | 创业项目新闻 |
+| 钛媒体 | https://www.tmtpost.com/column/5994956 | tmtpost | 产业与融资线索 |
+| 亿欧 | https://www.iyiou.com/ | iyiou | 产业与创业新闻 |
+| 动点 | https://cn.technode.com/ | technode | 中国科技创业新闻 |
+| 甲子光年 | https://www.jazzyear.com/ | jazzyear | 科技产业与创业新闻 |
+
+### 海外媒体 / Overseas media
+
+| name | url | family | use |
+|---|---|---|---|
+| TechCrunch | https://techcrunch.com/ | techcrunch | 科技创业与融资新闻 |
+| StrictlyVC | https://techcrunch.com/newsletters/ | techcrunch | 创业融资通讯 |
+| Axios Pro Rata | https://www.axios.com/newsletters/axios-pro-rata | axios | 交易与创投通讯 |
+| Fortune Term Sheet | https://fortune.com/tag/term-sheet/ | fortune | 交易与创投新闻 |
+| Crunchbase News | https://news.crunchbase.com/ | crunchbase | 融资新闻；与数据库同家族 |
+| FinSMEs | https://www.finsmes.com/ | finsmes | 融资新闻 |
+| Sifted | https://sifted.eu/ | sifted | 欧洲创业新闻 |
+| Tech.eu | https://tech.eu/ | techeu | 欧洲科技创业新闻 |
+| Funding Explorer | https://funding.tech.eu/rounds | techeu | 融资轮次线索；免费范围与许可/API本次未测 |
+| EU-Startups | https://www.eu-startups.com/ | eustartups | 欧洲创业新闻 |
+| ArcticStartup | https://arcticstartup.com/category/funding/ | arcticstartup | 北欧融资新闻 |
+
+### 区域候选 / Regional candidates
+
+| name | url | family | use |
+|---|---|---|---|
+| DealStreetAsia | https://www.dealstreetasia.com/ | dealstreetasia | 东南亚交易线索 |
+| Tech in Asia | https://www.techinasia.com/ | techinasia | 亚洲创业新闻 |
+| e27 | https://e27.co/ | e27 | 东南亚创业生态 |
+| KrASIA | https://kr-asia.com/ | 36kr | 亚洲创业新闻 |
+| Inc42 | https://inc42.com/ | inc42 | 印度创业新闻 |
+| Entrackr | https://entrackr.com/ | entrackr | 印度创业融资新闻 |
+| YourStory | https://yourstory.com/ | yourstory | 印度创业故事与线索 |
+| VCCircle | https://www.vccircle.com/ | vccircle | 印度私募与创投新闻 |
+| Venture Intelligence | https://www.ventureintelligence.com/ | ventureintelligence | 印度交易数据库候选 |
+| Speeda/原INITIAL | https://initial.inc/ | initial | 日本创业数据库候选 |
+| STARTUP DB | https://startup-db.com/ | startupdb | 日本创业数据库候选 |
+| Cut Through Venture | https://cutthrough.com/ | cutthrough | 澳大利亚创投线索 |
+| MAGNiTT | https://magnitt.com/ | magnitt | 中东与新兴市场数据库候选 |
+| Africa Big Deal | https://thebigdeal.substack.com/ | africabigdeal | 非洲融资通讯 |
+| Briter | https://briterbridges.com/ | briter | 非洲新兴市场创业情报 |
+| Disrupt Africa | https://disruptafrica.com/ | disruptafrica | 非洲创业新闻 |
+
+### 可选投资人入口 / Optional investor directories
+
+These are **investor directories, not founder-contact databases**; do not
+scrape them for personal emails.
+
+| name | url | family | use |
+|---|---|---|---|
+| OpenVC | https://www.openvc.app/investor-database | openvc | 投资人目录；不是founder联系方式库 |
+| Signal NFX | https://signal.nfx.com/ | nfx | 投资人目录；不是founder联系方式库 |
+| EU investors | https://www.eu-startups.com/investors/ | eustartups | 投资人目录；不是founder联系方式库 |
+
+### 核验 / Verification
+
+| name | url | family | use |
+|---|---|---|---|
+| SEC EDGAR | https://www.sec.gov/edgar/search/ | sec | 监管文件核验；Form D不等于交割 |
+| Business Wire | https://www.businesswire.com/newsroom/subject/funding | businesswire | 企业发布稿；回查发布者非独立证据 |
+| PR Newswire | https://www.prnewswire.com/ | prnewswire | 企业发布稿；回查发布者非独立证据 |
+| PR Newswire中文 | https://www.prnasia.com/ | prnewswire | 企业发布稿；回查发布者非独立证据 |
+
+Use the company's own newsroom and the investor's own portfolio page as the
+issuer-side check; do not invent specific company/investor names here.
+
+### 垂直 / Vertical
+
+| name | url | family | use |
+|---|---|---|---|
+| 动脉网 | https://www.vbdata.cn/home/channelDetail/17 | vbdata | 医疗产业创业融资线索 |
+| 医药魔方 | https://www.pharmcube.com/product/investGo/index | pharmcube | 医药投融资数据库；许可待核 |
+
+### Budget & permission guardrails
+
+- Every call (search, page fetch, model) is metered before a hard cap; soft
+  hold pauses L1/L2. Paid-walls / paid APIs are out of scope until a license and
+  confirmed price are written.
+- No bypass of login/paywall/CAPTCHA, no auto-sent outreach, no private contact
+  storage in public artifacts.
+
 ## Failure states (honest, not silent)
 
 - A source 429/403 → `rate_limited`, backoff, **not** treated as NOT FOUND.

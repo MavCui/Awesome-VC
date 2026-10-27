@@ -54,3 +54,9 @@ def list_rows() -> list:
             "note": row.get("note", ""),
         })
     return rows
+
+
+def list_web_discovery_targets() -> list:
+    """Top-level discovery leads for host-Agent real search.
+    Independent from 'sources'; collect() never invokes these."""
+    return list(load_sources_registry().get("web_discovery_targets", []))

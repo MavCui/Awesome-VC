@@ -1,7 +1,7 @@
 {
   "version": "3",
   "updated_at": "2026-10-27",
-  "note": "Source registry. adapter_validated reflects parser validation under the PRE-2026-10-27 transport (see previous_live_smoke_evidence.json). After A's 2026-10-27 safe_request DNS/CORS hardening, this sandbox resolves public hosts to internal IPs and blocks all live calls; see latest_live_status on each row. adapter_validated does NOT imply current egress works. C-facing live_tested == adapter_validated (historical parser validation), not current connectivity.",
+  "note": "Source registry. adapter_validated reflects parser validation under the PRE-2026-10-27 transport (see previous_live_smoke_evidence.json). After A's 2026-10-27 safe_request DNS/CORS hardening, this sandbox resolves public hosts to internal IPs and blocks all live calls; see latest_live_status on each row. adapter_validated does NOT imply current egress works. C-facing live_tested == adapter_validated (historical parser validation), not current connectivity. Top-level web_discovery_targets (64 rows) are discovery leads for host-Agent real search, independent from 'sources'; they are NOT adapters and collect() never invokes them.",
   "sources": [
     {
       "source": "arxiv",
@@ -13,13 +13,22 @@
       "adapter_validated": true,
       "adapter_validated_at": "2026-10-26 (pre-transport)",
       "latest_live_status": "environment_blocked_post_transport_2026-10-27: export.arxiv.org resolves to fdae:1:a:e::7 rejected by safe_request",
-      "endpoint_probed": {"date": "2026-10-26", "http_status": 200, "sample_n": 2, "provenance": "design research 2026-10-26"},
+      "endpoint_probed": {
+        "date": "2026-10-26",
+        "http_status": 200,
+        "sample_n": 2,
+        "provenance": "design research 2026-10-26"
+      },
       "permission": "open",
       "auth_env": null,
       "official_docs": "https://info.arxiv.org/help/api/index.html",
       "default_enabled": false,
       "entity_type_hint": "paper",
-      "limits": [">=3s/req polite delay", "v1/v2/v3 dedupe by arXiv id", "preprint not peer-reviewed"],
+      "limits": [
+        ">=3s/req polite delay",
+        "v1/v2/v3 dedupe by arXiv id",
+        "preprint not peer-reviewed"
+      ],
       "note": "Atom XML, no auth. Adapter parsed real 200 on 2026-10-26 (pre-transport). Post-2026-10-27 transport: blocked in this sandbox by DNS policy; not re-validated. Do not claim current live works.",
       "handoff": null
     },
@@ -33,13 +42,23 @@
       "adapter_validated": true,
       "adapter_validated_at": "2026-10-26 (pre-transport)",
       "latest_live_status": "environment_blocked_post_transport_2026-10-27: api.github.com resolves to fdae:1:a:e::10 rejected by safe_request",
-      "endpoint_probed": {"date": "2026-10-26", "http_status": 200, "sample_n": 2, "provenance": "design research 2026-10-26"},
+      "endpoint_probed": {
+        "date": "2026-10-26",
+        "http_status": 200,
+        "sample_n": 2,
+        "provenance": "design research 2026-10-26"
+      },
       "permission": "open",
       "auth_env": null,
       "official_docs": "https://docs.github.com/en/rest/search/search",
       "default_enabled": false,
       "entity_type_hint": "software",
-      "limits": ["anonymous 10 req/min", "hard cap ~1000 results", "incomplete_results may be true", "location self-reported"],
+      "limits": [
+        "anonymous 10 req/min",
+        "hard cap ~1000 results",
+        "incomplete_results may be true",
+        "location self-reported"
+      ],
       "note": "Anonymous Search bucket 10 req/min. Adapter parsed real 200 on 2026-10-26 (pre-transport). Post-2026-10-27 transport: blocked in this sandbox by DNS policy; not re-validated. stars cumulative not delta.",
       "handoff": null
     },
@@ -53,13 +72,22 @@
       "adapter_validated": true,
       "adapter_validated_at": "2026-10-26 (pre-transport)",
       "latest_live_status": "environment_blocked_post_transport_2026-10-27: hn.algolia.com resolves to 100.64.0.20 rejected by safe_request",
-      "endpoint_probed": {"date": "2026-10-26", "http_status": 200, "sample_n": 2, "provenance": "design research 2026-10-26"},
+      "endpoint_probed": {
+        "date": "2026-10-26",
+        "http_status": 200,
+        "sample_n": 2,
+        "provenance": "design research 2026-10-26"
+      },
       "permission": "open",
       "auth_env": null,
       "official_docs": "https://github.com/HackerNews/API",
       "default_enabled": false,
       "entity_type_hint": "project",
-      "limits": ["timezone UTC", "points decay with post time", "media reposts clustered"],
+      "limits": [
+        "timezone UTC",
+        "points decay with post time",
+        "media reposts clustered"
+      ],
       "note": "Algolia REST JSON no auth. Adapter parsed real 200 on 2026-10-26 (pre-transport). Post-2026-10-27 transport: blocked in this sandbox by DNS policy; not re-validated. Discussion volume != product success.",
       "handoff": null
     },
@@ -71,13 +99,21 @@
       "live_tested": false,
       "adapter_implemented": false,
       "adapter_validated": false,
-      "endpoint_probed": {"date": "2026-10-26", "http_status": "mixed_403_429", "sample_n": 0, "provenance": "design research 2026-10-26"},
+      "endpoint_probed": {
+        "date": "2026-10-26",
+        "http_status": "mixed_403_429",
+        "sample_n": 0,
+        "provenance": "design research 2026-10-26"
+      },
       "permission": "open_polite_pool",
       "auth_env": "RADAR_OPENALEX_EMAIL",
       "official_docs": "https://docs.openalex.org",
       "default_enabled": false,
       "entity_type_hint": "paper",
-      "limits": ["free tier $0.10/day unkeyed, $1/day keyed", "mirror of arXiv/Crossref - dedupe by DOI"],
+      "limits": [
+        "free tier $0.10/day unkeyed, $1/day keyed",
+        "mirror of arXiv/Crossref - dedupe by DOI"
+      ],
       "note": "Endpoint was probed by prior design research (mixed 403/429); this radar adapter not implemented or validated.",
       "handoff": "Re-run from a stable egress with RADAR_OPENALEX_EMAIL set; implement adapter and validate before enabling."
     },
@@ -89,13 +125,22 @@
       "live_tested": false,
       "adapter_implemented": false,
       "adapter_validated": false,
-      "endpoint_probed": {"date": "2026-10-26", "http_status": 401, "sample_n": 0, "provenance": "design research 2026-10-26"},
+      "endpoint_probed": {
+        "date": "2026-10-26",
+        "http_status": 401,
+        "sample_n": 0,
+        "provenance": "design research 2026-10-26"
+      },
       "permission": "commercial_license_required",
       "auth_env": "RADAR_PH_TOKEN",
       "official_docs": "https://api.producthunt.com/v2/docs",
       "default_enabled": false,
       "entity_type_hint": "project",
-      "limits": ["commercial license in writing", "attribution back to original post", "no website scraping to bypass"],
+      "limits": [
+        "commercial license in writing",
+        "attribution back to original post",
+        "no website scraping to bypass"
+      ],
       "note": "GraphQL v2 requires OAuth2; 401 without token. Commercial use requires written permission from hello@producthunt.com + attribution. No mirrors to bypass.",
       "handoff": "Email hello@producthunt.com for commercial permission. Until written approval, never auto-invoke. Third-party PH mirrors tagged mirror_unverified."
     },
@@ -107,13 +152,23 @@
       "live_tested": false,
       "adapter_implemented": false,
       "adapter_validated": false,
-      "endpoint_probed": {"date": "2026-10-26", "http_status": 200, "sample_n": 19, "provenance": "design research 2026-10-26"},
+      "endpoint_probed": {
+        "date": "2026-10-26",
+        "http_status": 200,
+        "sample_n": 19,
+        "provenance": "design research 2026-10-26"
+      },
       "permission": "open",
       "auth_env": null,
       "official_docs": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces-api-documentation",
       "default_enabled": false,
       "entity_type_hint": "company",
-      "limits": ["UA required", "Form D != closed deal", "CIK 10-digit zero-padded", ">=0.2s interval"],
+      "limits": [
+        "UA required",
+        "Form D != closed deal",
+        "CIK 10-digit zero-padded",
+        ">=0.2s interval"
+      ],
       "note": "Endpoint was probed by prior design research (Form D window total=19). This radar adapter is NOT implemented; live_tested=false. Form D is unregistered offering notice, not closed funding.",
       "handoff": "Implement adapter in a later milestone; deferred to keep MVP bounded."
     },
@@ -132,9 +187,1359 @@
       "official_docs": null,
       "default_enabled": true,
       "entity_type_hint": "mixed",
-      "limits": ["offline only", "sanitized sample", "excluded in live mode unless include_in_live=true"],
+      "limits": [
+        "offline only",
+        "sanitized sample",
+        "excluded in live mode unless include_in_live=true"
+      ],
       "note": "Offline canned observations for deterministic tests and default offline demo. No network.",
       "handoff": null
+    }
+  ],
+  "web_discovery_targets": [
+    {
+      "id": "wd_001",
+      "name": "36氪创投",
+      "url": "https://pitchhub.36kr.com/investevent?pageNo=1",
+      "domain": "pitchhub.36kr.com",
+      "source_family": "36kr",
+      "group": "中国数据库",
+      "purpose": "融资事件候选",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:pitchhub.36kr.com {industry} 融资 {region} {stage} {start}..{end}",
+        "site:pitchhub.36kr.com {industry} 创业 投资 {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_002",
+      "name": "IT桔子",
+      "url": "https://www.itjuzi.com/",
+      "domain": "www.itjuzi.com",
+      "source_family": "itjuzi",
+      "group": "中国数据库",
+      "purpose": "企业与融资数据库",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:www.itjuzi.com {industry} funding {region} {stage} {start}..{end}",
+        "site:www.itjuzi.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_003",
+      "name": "鲸准",
+      "url": "https://www.jingdata.com/",
+      "domain": "www.jingdata.com",
+      "source_family": "jingdata",
+      "group": "中国数据库",
+      "purpose": "企业与融资数据库",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:www.jingdata.com {industry} funding {region} {stage} {start}..{end}",
+        "site:www.jingdata.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_004",
+      "name": "睿兽",
+      "url": "https://bestla.cyzone.cn/",
+      "domain": "bestla.cyzone.cn",
+      "source_family": "cyzone",
+      "group": "中国数据库",
+      "purpose": "创业与融资数据库",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:bestla.cyzone.cn {industry} 融资 {region} {stage} {start}..{end}",
+        "site:bestla.cyzone.cn {industry} 创业 投资 {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_005",
+      "name": "烯牛",
+      "url": "https://www.xiniudata.com/",
+      "domain": "www.xiniudata.com",
+      "source_family": "xiniudata",
+      "group": "中国数据库",
+      "purpose": "企业与融资数据库",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:www.xiniudata.com {industry} funding {region} {stage} {start}..{end}",
+        "site:www.xiniudata.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_006",
+      "name": "清科",
+      "url": "https://max.pedata.cn/",
+      "domain": "max.pedata.cn",
+      "source_family": "pedata",
+      "group": "中国数据库",
+      "purpose": "股权投资数据库",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:max.pedata.cn {industry} 融资 {region} {stage} {start}..{end}",
+        "site:max.pedata.cn {industry} 创业 投资 {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_007",
+      "name": "CVSource",
+      "url": "https://data.cvsource.com.cn/",
+      "domain": "data.cvsource.com.cn",
+      "source_family": "chinaventure",
+      "group": "中国数据库",
+      "purpose": "股权投资数据库",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:data.cvsource.com.cn {industry} 融资 {region} {stage} {start}..{end}",
+        "site:data.cvsource.com.cn {industry} 创业 投资 {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_008",
+      "name": "铅笔道Pro",
+      "url": "https://www.pencilnews.cn/intel-pro-hub.html",
+      "domain": "www.pencilnews.cn",
+      "source_family": "pencilnews",
+      "group": "中国数据库",
+      "purpose": "创业项目情报",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:www.pencilnews.cn {industry} 融资 {region} {stage} {start}..{end}",
+        "site:www.pencilnews.cn {industry} 创业 投资 {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_009",
+      "name": "Crunchbase",
+      "url": "https://www.crunchbase.com/",
+      "domain": "www.crunchbase.com",
+      "source_family": "crunchbase",
+      "group": "海外数据库",
+      "purpose": "企业与融资数据库",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:www.crunchbase.com {industry} funding {region} {stage} {start}..{end}",
+        "site:www.crunchbase.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_010",
+      "name": "PitchBook",
+      "url": "https://pitchbook.com/",
+      "domain": "pitchbook.com",
+      "source_family": "pitchbook",
+      "group": "海外数据库",
+      "purpose": "私募市场数据库",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:pitchbook.com {industry} funding {region} {stage} {start}..{end}",
+        "site:pitchbook.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_011",
+      "name": "Dealroom",
+      "url": "https://dealroom.co/",
+      "domain": "dealroom.co",
+      "source_family": "dealroom",
+      "group": "海外数据库",
+      "purpose": "创业生态与融资数据库",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:dealroom.co {industry} funding {region} {stage} {start}..{end}",
+        "site:dealroom.co {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_012",
+      "name": "Tracxn",
+      "url": "https://tracxn.com/",
+      "domain": "tracxn.com",
+      "source_family": "tracxn",
+      "group": "海外数据库",
+      "purpose": "企业与融资数据库",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:tracxn.com {industry} funding {region} {stage} {start}..{end}",
+        "site:tracxn.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_013",
+      "name": "CB Insights",
+      "url": "https://www.cbinsights.com/",
+      "domain": "www.cbinsights.com",
+      "source_family": "cbinsights",
+      "group": "海外数据库",
+      "purpose": "企业与市场情报",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:www.cbinsights.com {industry} funding {region} {stage} {start}..{end}",
+        "site:www.cbinsights.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_014",
+      "name": "Harmonic",
+      "url": "https://harmonic.ai/",
+      "domain": "harmonic.ai",
+      "source_family": "harmonic",
+      "group": "海外数据库",
+      "purpose": "创业公司数据库；不是同名数学AI网站",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:harmonic.ai {industry} funding {region} {stage} {start}..{end}",
+        "site:harmonic.ai {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_015",
+      "name": "Preqin",
+      "url": "https://www.preqin.com/data/venture-capital",
+      "domain": "www.preqin.com",
+      "source_family": "preqin",
+      "group": "海外数据库",
+      "purpose": "创投基金与市场数据库",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:www.preqin.com {industry} funding {region} {stage} {start}..{end}",
+        "site:www.preqin.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_016",
+      "name": "Beauhurst",
+      "url": "https://www.beauhurst.com/",
+      "domain": "www.beauhurst.com",
+      "source_family": "beauhurst",
+      "group": "海外数据库",
+      "purpose": "英国企业与融资数据库",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:www.beauhurst.com {industry} funding {region} {stage} {start}..{end}",
+        "site:www.beauhurst.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_017",
+      "name": "Seedtable",
+      "url": "https://seedtable.com/",
+      "domain": "seedtable.com",
+      "source_family": "seedtable",
+      "group": "海外数据库",
+      "purpose": "创业公司候选目录",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:seedtable.com {industry} funding {region} {stage} {start}..{end}",
+        "site:seedtable.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_018",
+      "name": "36氪",
+      "url": "https://www.36kr.com/",
+      "domain": "www.36kr.com",
+      "source_family": "36kr",
+      "group": "中国媒体",
+      "purpose": "创业与融资新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:www.36kr.com {industry} 融资 {region} {stage} {start}..{end}",
+        "site:www.36kr.com {industry} 创业 投资 {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_019",
+      "name": "创业邦",
+      "url": "https://www.cyzone.cn/",
+      "domain": "www.cyzone.cn",
+      "source_family": "cyzone",
+      "group": "中国媒体",
+      "purpose": "创业与融资新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:www.cyzone.cn {industry} 融资 {region} {stage} {start}..{end}",
+        "site:www.cyzone.cn {industry} 创业 投资 {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_020",
+      "name": "投资界",
+      "url": "https://www.pedaily.cn/",
+      "domain": "www.pedaily.cn",
+      "source_family": "pedata",
+      "group": "中国媒体",
+      "purpose": "股权投资新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:www.pedaily.cn {industry} 融资 {region} {stage} {start}..{end}",
+        "site:www.pedaily.cn {industry} 创业 投资 {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_021",
+      "name": "投资界每周融资",
+      "url": "https://www.pedaily.cn/weeklyinvest/",
+      "domain": "www.pedaily.cn",
+      "source_family": "pedata",
+      "group": "中国媒体",
+      "purpose": "每周融资线索；回查原文",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:www.pedaily.cn {industry} 融资 {region} {stage} {start}..{end}",
+        "site:www.pedaily.cn {industry} 创业 投资 {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_022",
+      "name": "投中",
+      "url": "https://www.chinaventure.com.cn/",
+      "domain": "www.chinaventure.com.cn",
+      "source_family": "chinaventure",
+      "group": "中国媒体",
+      "purpose": "投资与融资新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:www.chinaventure.com.cn {industry} 融资 {region} {stage} {start}..{end}",
+        "site:www.chinaventure.com.cn {industry} 创业 投资 {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_023",
+      "name": "猎云",
+      "url": "https://lieyunpro.com/",
+      "domain": "lieyunpro.com",
+      "source_family": "lieyun",
+      "group": "中国媒体",
+      "purpose": "创业与融资新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:lieyunpro.com {industry} 融资 {region} {stage} {start}..{end}",
+        "site:lieyunpro.com {industry} 创业 投资 {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_024",
+      "name": "铅笔道",
+      "url": "https://www.pencilnews.cn/",
+      "domain": "www.pencilnews.cn",
+      "source_family": "pencilnews",
+      "group": "中国媒体",
+      "purpose": "创业项目新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:www.pencilnews.cn {industry} 融资 {region} {stage} {start}..{end}",
+        "site:www.pencilnews.cn {industry} 创业 投资 {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_025",
+      "name": "钛媒体",
+      "url": "https://www.tmtpost.com/column/5994956",
+      "domain": "www.tmtpost.com",
+      "source_family": "tmtpost",
+      "group": "中国媒体",
+      "purpose": "产业与融资线索",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:www.tmtpost.com {industry} 融资 {region} {stage} {start}..{end}",
+        "site:www.tmtpost.com {industry} 创业 投资 {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_026",
+      "name": "亿欧",
+      "url": "https://www.iyiou.com/",
+      "domain": "www.iyiou.com",
+      "source_family": "iyiou",
+      "group": "中国媒体",
+      "purpose": "产业与创业新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:www.iyiou.com {industry} 融资 {region} {stage} {start}..{end}",
+        "site:www.iyiou.com {industry} 创业 投资 {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_027",
+      "name": "动点",
+      "url": "https://cn.technode.com/",
+      "domain": "cn.technode.com",
+      "source_family": "technode",
+      "group": "中国媒体",
+      "purpose": "中国科技创业新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:cn.technode.com {industry} funding {region} {stage} {start}..{end}",
+        "site:cn.technode.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_028",
+      "name": "甲子光年",
+      "url": "https://www.jazzyear.com/",
+      "domain": "www.jazzyear.com",
+      "source_family": "jazzyear",
+      "group": "中国媒体",
+      "purpose": "科技产业与创业新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:www.jazzyear.com {industry} 融资 {region} {stage} {start}..{end}",
+        "site:www.jazzyear.com {industry} 创业 投资 {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_029",
+      "name": "TechCrunch",
+      "url": "https://techcrunch.com/",
+      "domain": "techcrunch.com",
+      "source_family": "techcrunch",
+      "group": "海外媒体",
+      "purpose": "科技创业与融资新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:techcrunch.com {industry} funding {region} {stage} {start}..{end}",
+        "site:techcrunch.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_030",
+      "name": "StrictlyVC",
+      "url": "https://techcrunch.com/newsletters/",
+      "domain": "techcrunch.com",
+      "source_family": "techcrunch",
+      "group": "海外媒体",
+      "purpose": "创业融资通讯",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:techcrunch.com {industry} funding {region} {stage} {start}..{end}",
+        "site:techcrunch.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_031",
+      "name": "Axios Pro Rata",
+      "url": "https://www.axios.com/newsletters/axios-pro-rata",
+      "domain": "www.axios.com",
+      "source_family": "axios",
+      "group": "海外媒体",
+      "purpose": "交易与创投通讯",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:www.axios.com {industry} funding {region} {stage} {start}..{end}",
+        "site:www.axios.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_032",
+      "name": "Fortune Term Sheet",
+      "url": "https://fortune.com/tag/term-sheet/",
+      "domain": "fortune.com",
+      "source_family": "fortune",
+      "group": "海外媒体",
+      "purpose": "交易与创投新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:fortune.com {industry} funding {region} {stage} {start}..{end}",
+        "site:fortune.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_033",
+      "name": "Crunchbase News",
+      "url": "https://news.crunchbase.com/",
+      "domain": "news.crunchbase.com",
+      "source_family": "crunchbase",
+      "group": "海外媒体",
+      "purpose": "融资新闻；与数据库同家族",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:news.crunchbase.com {industry} funding {region} {stage} {start}..{end}",
+        "site:news.crunchbase.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_034",
+      "name": "FinSMEs",
+      "url": "https://www.finsmes.com/",
+      "domain": "www.finsmes.com",
+      "source_family": "finsmes",
+      "group": "海外媒体",
+      "purpose": "融资新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:www.finsmes.com {industry} funding {region} {stage} {start}..{end}",
+        "site:www.finsmes.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_035",
+      "name": "Sifted",
+      "url": "https://sifted.eu/",
+      "domain": "sifted.eu",
+      "source_family": "sifted",
+      "group": "海外媒体",
+      "purpose": "欧洲创业新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:sifted.eu {industry} funding {region} {stage} {start}..{end}",
+        "site:sifted.eu {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_036",
+      "name": "Tech.eu",
+      "url": "https://tech.eu/",
+      "domain": "tech.eu",
+      "source_family": "techeu",
+      "group": "海外媒体",
+      "purpose": "欧洲科技创业新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:tech.eu {industry} funding {region} {stage} {start}..{end}",
+        "site:tech.eu {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_037",
+      "name": "Funding Explorer",
+      "url": "https://funding.tech.eu/rounds",
+      "domain": "funding.tech.eu",
+      "source_family": "techeu",
+      "group": "海外媒体",
+      "purpose": "融资轮次线索；免费范围与许可/API本次未测",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:funding.tech.eu {industry} funding {region} {stage} {start}..{end}",
+        "site:funding.tech.eu {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_038",
+      "name": "EU-Startups",
+      "url": "https://www.eu-startups.com/",
+      "domain": "www.eu-startups.com",
+      "source_family": "eustartups",
+      "group": "海外媒体",
+      "purpose": "欧洲创业新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:www.eu-startups.com {industry} funding {region} {stage} {start}..{end}",
+        "site:www.eu-startups.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_039",
+      "name": "ArcticStartup",
+      "url": "https://arcticstartup.com/category/funding/",
+      "domain": "arcticstartup.com",
+      "source_family": "arcticstartup",
+      "group": "海外媒体",
+      "purpose": "北欧融资新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:arcticstartup.com {industry} funding {region} {stage} {start}..{end}",
+        "site:arcticstartup.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_040",
+      "name": "DealStreetAsia",
+      "url": "https://www.dealstreetasia.com/",
+      "domain": "www.dealstreetasia.com",
+      "source_family": "dealstreetasia",
+      "group": "区域候选",
+      "purpose": "东南亚交易线索",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:www.dealstreetasia.com {industry} funding {region} {stage} {start}..{end}",
+        "site:www.dealstreetasia.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_041",
+      "name": "Tech in Asia",
+      "url": "https://www.techinasia.com/",
+      "domain": "www.techinasia.com",
+      "source_family": "techinasia",
+      "group": "区域候选",
+      "purpose": "亚洲创业新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:www.techinasia.com {industry} funding {region} {stage} {start}..{end}",
+        "site:www.techinasia.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_042",
+      "name": "e27",
+      "url": "https://e27.co/",
+      "domain": "e27.co",
+      "source_family": "e27",
+      "group": "区域候选",
+      "purpose": "东南亚创业生态",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:e27.co {industry} funding {region} {stage} {start}..{end}",
+        "site:e27.co {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_043",
+      "name": "KrASIA",
+      "url": "https://kr-asia.com/",
+      "domain": "kr-asia.com",
+      "source_family": "36kr",
+      "group": "区域候选",
+      "purpose": "亚洲创业新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:kr-asia.com {industry} 融资 {region} {stage} {start}..{end}",
+        "site:kr-asia.com {industry} 创业 投资 {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_044",
+      "name": "Inc42",
+      "url": "https://inc42.com/",
+      "domain": "inc42.com",
+      "source_family": "inc42",
+      "group": "区域候选",
+      "purpose": "印度创业新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:inc42.com {industry} funding {region} {stage} {start}..{end}",
+        "site:inc42.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_045",
+      "name": "Entrackr",
+      "url": "https://entrackr.com/",
+      "domain": "entrackr.com",
+      "source_family": "entrackr",
+      "group": "区域候选",
+      "purpose": "印度创业融资新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:entrackr.com {industry} funding {region} {stage} {start}..{end}",
+        "site:entrackr.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_046",
+      "name": "YourStory",
+      "url": "https://yourstory.com/",
+      "domain": "yourstory.com",
+      "source_family": "yourstory",
+      "group": "区域候选",
+      "purpose": "印度创业故事与线索",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:yourstory.com {industry} funding {region} {stage} {start}..{end}",
+        "site:yourstory.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_047",
+      "name": "VCCircle",
+      "url": "https://www.vccircle.com/",
+      "domain": "www.vccircle.com",
+      "source_family": "vccircle",
+      "group": "区域候选",
+      "purpose": "印度私募与创投新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:www.vccircle.com {industry} funding {region} {stage} {start}..{end}",
+        "site:www.vccircle.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_048",
+      "name": "Venture Intelligence",
+      "url": "https://www.ventureintelligence.com/",
+      "domain": "www.ventureintelligence.com",
+      "source_family": "ventureintelligence",
+      "group": "区域候选",
+      "purpose": "印度交易数据库候选",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:www.ventureintelligence.com {industry} funding {region} {stage} {start}..{end}",
+        "site:www.ventureintelligence.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_049",
+      "name": "Speeda/原INITIAL",
+      "url": "https://initial.inc/",
+      "domain": "initial.inc",
+      "source_family": "initial",
+      "group": "区域候选",
+      "purpose": "日本创业数据库候选",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:initial.inc {industry} funding {region} {stage} {start}..{end}",
+        "site:initial.inc {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_050",
+      "name": "STARTUP DB",
+      "url": "https://startup-db.com/",
+      "domain": "startup-db.com",
+      "source_family": "startupdb",
+      "group": "区域候选",
+      "purpose": "日本创业数据库候选",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:startup-db.com {industry} funding {region} {stage} {start}..{end}",
+        "site:startup-db.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_051",
+      "name": "Cut Through Venture",
+      "url": "https://cutthrough.com/",
+      "domain": "cutthrough.com",
+      "source_family": "cutthrough",
+      "group": "区域候选",
+      "purpose": "澳大利亚创投线索",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:cutthrough.com {industry} funding {region} {stage} {start}..{end}",
+        "site:cutthrough.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_052",
+      "name": "MAGNiTT",
+      "url": "https://magnitt.com/",
+      "domain": "magnitt.com",
+      "source_family": "magnitt",
+      "group": "区域候选",
+      "purpose": "中东与新兴市场数据库候选",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:magnitt.com {industry} funding {region} {stage} {start}..{end}",
+        "site:magnitt.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_053",
+      "name": "Africa Big Deal",
+      "url": "https://thebigdeal.substack.com/",
+      "domain": "thebigdeal.substack.com",
+      "source_family": "africabigdeal",
+      "group": "区域候选",
+      "purpose": "非洲融资通讯",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:thebigdeal.substack.com {industry} funding {region} {stage} {start}..{end}",
+        "site:thebigdeal.substack.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_054",
+      "name": "Briter",
+      "url": "https://briterbridges.com/",
+      "domain": "briterbridges.com",
+      "source_family": "briter",
+      "group": "区域候选",
+      "purpose": "非洲新兴市场创业情报",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:briterbridges.com {industry} funding {region} {stage} {start}..{end}",
+        "site:briterbridges.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_055",
+      "name": "Disrupt Africa",
+      "url": "https://disruptafrica.com/",
+      "domain": "disruptafrica.com",
+      "source_family": "disruptafrica",
+      "group": "区域候选",
+      "purpose": "非洲创业新闻",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:disruptafrica.com {industry} funding {region} {stage} {start}..{end}",
+        "site:disruptafrica.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_056",
+      "name": "OpenVC",
+      "url": "https://www.openvc.app/investor-database",
+      "domain": "www.openvc.app",
+      "source_family": "openvc",
+      "group": "可选投资人入口",
+      "purpose": "投资人目录；不是founder联系方式库",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:www.openvc.app {industry} funding {region} {stage} {start}..{end}",
+        "site:www.openvc.app {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_057",
+      "name": "Signal NFX",
+      "url": "https://signal.nfx.com/",
+      "domain": "signal.nfx.com",
+      "source_family": "nfx",
+      "group": "可选投资人入口",
+      "purpose": "投资人目录；不是founder联系方式库",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:signal.nfx.com {industry} funding {region} {stage} {start}..{end}",
+        "site:signal.nfx.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_058",
+      "name": "EU investors",
+      "url": "https://www.eu-startups.com/investors/",
+      "domain": "www.eu-startups.com",
+      "source_family": "eustartups",
+      "group": "可选投资人入口",
+      "purpose": "投资人目录；不是founder联系方式库",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:www.eu-startups.com {industry} funding {region} {stage} {start}..{end}",
+        "site:www.eu-startups.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_059",
+      "name": "SEC EDGAR",
+      "url": "https://www.sec.gov/edgar/search/",
+      "domain": "www.sec.gov",
+      "source_family": "sec",
+      "group": "核验",
+      "purpose": "监管文件核验；Form D不等于交割",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified",
+      "search_queries": [
+        "site:www.sec.gov {industry} funding {region} {stage} {start}..{end}",
+        "site:www.sec.gov {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_060",
+      "name": "Business Wire",
+      "url": "https://www.businesswire.com/newsroom/subject/funding",
+      "domain": "www.businesswire.com",
+      "source_family": "businesswire",
+      "group": "核验",
+      "purpose": "企业发布稿；回查发布者非独立证据",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified_wire_not_independent",
+      "search_queries": [
+        "site:www.businesswire.com {industry} funding {region} {stage} {start}..{end}",
+        "site:www.businesswire.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_061",
+      "name": "PR Newswire",
+      "url": "https://www.prnewswire.com/",
+      "domain": "www.prnewswire.com",
+      "source_family": "prnewswire",
+      "group": "核验",
+      "purpose": "企业发布稿；回查发布者非独立证据",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified_wire_not_independent",
+      "search_queries": [
+        "site:www.prnewswire.com {industry} funding {region} {stage} {start}..{end}",
+        "site:www.prnewswire.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_062",
+      "name": "PR Newswire中文",
+      "url": "https://www.prnasia.com/",
+      "domain": "www.prnasia.com",
+      "source_family": "prnewswire",
+      "group": "核验",
+      "purpose": "企业发布稿；回查发布者非独立证据",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "public_pages_only_permission_unverified_wire_not_independent",
+      "search_queries": [
+        "site:www.prnasia.com {industry} funding {region} {stage} {start}..{end}",
+        "site:www.prnasia.com {industry} raise OR seed OR series {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_063",
+      "name": "动脉网",
+      "url": "https://www.vbdata.cn/home/channelDetail/17",
+      "domain": "www.vbdata.cn",
+      "source_family": "vbdata",
+      "group": "垂直",
+      "purpose": "医疗产业创业融资线索",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:www.vbdata.cn {industry} 融资 {region} {stage} {start}..{end}",
+        "site:www.vbdata.cn {industry} 创业 投资 {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
+    },
+    {
+      "id": "wd_064",
+      "name": "医药魔方",
+      "url": "https://www.pharmcube.com/product/investGo/index",
+      "domain": "www.pharmcube.com",
+      "source_family": "pharmcube",
+      "group": "垂直",
+      "purpose": "医药投融资数据库；许可待核",
+      "status": "registered",
+      "implementation_status": "not_implemented",
+      "verification_status": "untested",
+      "adapter_implemented": false,
+      "live_tested": false,
+      "default_enabled": false,
+      "permission": "requires_license_or_scope_review",
+      "search_queries": [
+        "site:www.pharmcube.com {industry} 融资 {region} {stage} {start}..{end}",
+        "site:www.pharmcube.com {industry} 创业 投资 {region} {stage} {start}..{end}"
+      ],
+      "note": "Host-Agent real-search lead only; no executable API guesses. Syndicated PR/wire same-origin is NOT independent proof. Databases require license/scope review."
     }
   ]
 }
