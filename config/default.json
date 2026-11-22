@@ -52,6 +52,42 @@
     "llm_provider": "none",
     "llm_model": null
   },
+  "signals": {
+    "last30days": {
+      "enabled": false,
+      "engine_dir": "~/.claude/skills/last30days",
+      "python": null,
+      "schema_version": "1.4",
+      "modes": ["weekly", "on_demand"],
+      "include_backfills": false,
+      "max_entities_per_run": 5,
+      "max_subqueries_per_entity": 3,
+      "max_signals_per_entity": 3,
+      "max_items_per_cluster": 3,
+      "lanes": ["reddit", "grounding", "jobs", "polymarket", "techmeme", "digg", "devto", "github"],
+      "focus_industries": [],
+      "depth": null,
+      "preflight_timeout": 25,
+      "window": {"as_of_offset_days": 1},
+      "isolation": {
+        "clean_home": true,
+        "env_allowlist": ["PATH", "HOME", "TMPDIR", "LANG", "TZ"],
+        "assert_lanes": true,
+        "diagnose": true
+      },
+      "budget": {
+        "max_runs_per_period": 20,
+        "max_seconds_per_entity": 90,
+        "max_output_bytes": 4194304
+      },
+      "consent": {
+        "browser_cookies": false,
+        "local_corpus": false,
+        "person_mode": false,
+        "engine_store": false
+      }
+    }
+  },
   "output": {
     "dir": "~/.local/share/awesome-vc/out"
   }

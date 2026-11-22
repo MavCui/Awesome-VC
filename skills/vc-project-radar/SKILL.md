@@ -1,6 +1,6 @@
 ---
 name: vc-project-radar
-version: 0.1.0
+version: 0.2.0
 description: >-
   Deterministic daily/weekly early-stage project radar. Scans free/open public
   sources into a research-priority queue (new discoveries / major updates /
@@ -58,7 +58,9 @@ durable private store outside the repo:
 - **pending** uncertainty queue (ambiguous identity is never force-merged);
 - **handoff** research queue (bilingual China/global deep research);
 - **source/provider status** panel showing `not_configured` honestly;
-- **budget ledger** with daily/weekly request + token caps and soft/hard stops.
+- **budget ledger** with daily/weekly request + token caps and soft/hard stops;
+- **optional external signal block** (last30days) attached to existing cards —
+  attention evidence, never an independent corroboration.
 
 ## Steps
 
@@ -75,6 +77,31 @@ durable private store outside the repo:
    `not_configured` + an agent handoff — never fabricated DD.
 7. Recursively redact contacts/secrets, then write escaped HTML + JSON.
 8. Persist a run checkpoint so `replay --run-id` re-renders offline.
+
+### Optional external signal layer (last30days, attach-only)
+
+Off by default (`signals.last30days.enabled=false`). When enabled, it runs
+**after bucketing and before enrichment**, only for entities already in
+`new_discoveries` / `major_updates`:
+
+- **Attach-only.** Signals never create entities, never enter the three buckets,
+  never enter `pending_review`. No anchor (doi/arxiv/github/domain) is invented
+  for a social post.
+- **Keyless lanes only.** Paid/consent lanes (`x`, `linkedin`, `tiktok`,
+  `instagram`, …) are refused, both by config and by a runtime lane assertion.
+- **Isolated subprocess.** Clean `HOME` + env allowlist so the host's own paid
+  API keys / browser cookies are not inherited. `--no-browser-cookies` is always
+  passed.
+- **Pinned contract.** Agent JSON `schema_version=1.4`; any drift fails closed
+  (`schema_drift`), never silently parsed.
+- **Half-open window mapping.** Radar `[start, end)` → engine
+  `--as-of (end-1d) --days (span-1)`, then a second `published_at` filter; items
+  outside the window are counted and dropped, not backfilled.
+- **Reach ≠ independent evidence.** Signal rows carry their own family
+  (`discussion:*`, `publisher:*`, `aggregator:*`) and are displayed as线索 only.
+  They never increase the evidence independence count.
+- **Modes.** `weekly` and on-demand only (`python -m radar signal`); `daily`
+  skips the engine to keep cost and noise down.
 
 ## 基础设施与信息源 / Infrastructure & Sources
 
@@ -321,6 +348,7 @@ python -m radar check-config                      # resolved config + provider/b
 python -m radar weekly --as-of 2026-10-26        # weekly 7-day dedup aggregation
 python -m radar replay --run-id <run_id> --out ./out   # re-render a checkpoint
 python -m radar correct --entity-id <id> --reason "manual fix" --patch '{"primary_industry":"Robotics"}'
+python -m radar signal --entity-id <id> --as-of 2026-11-22 --days 7   # on-demand signals
 python -m radar registry                          # source adapter status
 ```
 
@@ -336,3 +364,6 @@ See `examples/sample_report.html` for a sanitized simulated sample and
 - Repeat run_id is a no-op delivery (idempotent), rows do not grow.
 - Report contains no contact/private string and no absolute local path.
 - Missing provider surfaces as `not_configured`; unknown stays unknown.
+- With signals enabled: signal rows are attached to existing entities only, never
+  added to buckets/pending; a paid-lane availability probe blocks the layer; a
+  non-1.4 schema fails closed; a rerun does not duplicate signal rows.

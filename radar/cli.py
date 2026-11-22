@@ -6,6 +6,7 @@ Subcommands
                    required for real network sources).
   replay           re-render a previously checkpointed run offline.
   correct          apply a non-destructive correction to an entity.
+  signal           on-demand external signals for one existing entity.
   registry         list source adapters and their declared status.
   check-config     resolve config and show provider/budget status (no secrets).
 """
@@ -89,6 +90,15 @@ def build_parser() -> argparse.ArgumentParser:
     cp.add_argument("--config", default=None)
     cp.add_argument("--store", default=None, help="override store sqlite path")
 
+    sg = sub.add_parser("signal", help="on-demand external signals for one existing entity")
+    sg.add_argument("--entity-id", required=True)
+    sg.add_argument("--as-of", required=True, help="fixed date YYYY-MM-DD (local tz)")
+    sg.add_argument("--days", type=int, default=7, help="half-open lookback window [as_of-days, as_of)")
+    sg.add_argument("--timezone", default=None)
+    sg.add_argument("--config", default=None)
+    sg.add_argument("--store", default=None, help="override store sqlite path")
+    sg.add_argument("--out", default=None, help="override signal output dir")
+
     sub.add_parser("registry", help="list source adapters and status")
     sub.add_parser("check-config", help="resolve config and show provider/budget status")
     return p
@@ -123,6 +133,19 @@ def main(argv=None) -> int:
         _json_print(result)
         return 0
 
+    if args.cmd == "signal":
+        result = runner.signal_entity(
+            entity_id=args.entity_id,
+            as_of=args.as_of,
+            days=args.days,
+            timezone=args.timezone,
+            config_path=args.config,
+            store_path=args.store,
+            out_dir=args.out,
+        )
+        _json_print(result)
+        return 0
+
     if args.cmd == "registry":
         rows = _list_registry()
         if not rows:
@@ -154,6 +177,15 @@ def main(argv=None) -> int:
             "llm_provider": research.get("llm_provider"),
             "daily_budget": budget.get("daily"),
             "weekly_budget": budget.get("weekly"),
+        }
+        sig = ((cfg.get("signals") or {}).get("last30days") or {})
+        shown["signals"] = {
+            "enabled": bool(sig.get("enabled")),
+            "engine_dir": sig.get("engine_dir"),
+            "schema_version": sig.get("schema_version"),
+            "lanes": sig.get("lanes"),
+            "isolation": sig.get("isolation"),
+            "consent": sig.get("consent"),
         }
         _json_print(shown)
         return 0

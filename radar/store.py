@@ -97,6 +97,52 @@ CREATE TABLE IF NOT EXISTS pending_review (
   record TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS signals (
+  signal_id TEXT PRIMARY KEY,
+  entity_id TEXT NOT NULL,
+  run_id TEXT NOT NULL,
+  query TEXT NOT NULL DEFAULT '',
+  lane TEXT NOT NULL,
+  family TEXT NOT NULL,
+  title TEXT NOT NULL,
+  url TEXT,
+  summary TEXT,
+  published_at TEXT,
+  observed_at TEXT NOT NULL,
+  cluster_key TEXT,
+  cluster_title TEXT,
+  cluster_sources TEXT NOT NULL DEFAULT '[]',
+  engagement TEXT NOT NULL DEFAULT '{}',
+  engagement_total REAL NOT NULL DEFAULT 0,
+  relevance REAL NOT NULL DEFAULT 0,
+  signal_status TEXT NOT NULL DEFAULT 'unknown',
+  window_status TEXT NOT NULL DEFAULT 'in_window',
+  first_seen_run TEXT NOT NULL,
+  last_seen_run TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS signals_entity ON signals(entity_id, published_at DESC);
+CREATE INDEX IF NOT EXISTS signals_cluster ON signals(entity_id, cluster_key);
+CREATE TABLE IF NOT EXISTS signal_pending (
+  signal_id TEXT PRIMARY KEY,
+  reason TEXT NOT NULL,
+  payload TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS signal_runs (
+  run_id TEXT NOT NULL,
+  entity_id TEXT NOT NULL,
+  query_label TEXT NOT NULL DEFAULT '',
+  schema_version TEXT,
+  outcome TEXT NOT NULL,
+  source_status TEXT NOT NULL DEFAULT '{}',
+  usage TEXT NOT NULL DEFAULT '{}',
+  cost_usd REAL NOT NULL DEFAULT 0,
+  started_at TEXT NOT NULL,
+  finished_at TEXT,
+  PRIMARY KEY (run_id, entity_id, query_label)
+);
 """
 
 
@@ -473,3 +519,188 @@ class RadarStore:
     def close(self) -> None:
         self.conn.commit()
         self.conn.close()
+
+    # ------------------------------------------------------------------
+    # external signal layer (attach-only; never creates entities)
+    # ------------------------------------------------------------------
+    def get_entity(self, entity_id: str) -> dict | None:
+        row = self.conn.execute(
+            "SELECT * FROM entities WHERE entity_id=?", (entity_id,)).fetchone()
+        return self._entity_summary(dict(row), "lookup") if row else None
+
+    @staticmethod
+    def _status_rank(status: str) -> int:
+        return {"contradicted": 3, "confirmed": 2, "unknown": 1}.get(str(status), 0)
+
+    def attach_signals(self, records: list) -> dict:
+        """Idempotent upsert keyed on signal_id.
+
+        Re-delivery updates ``last_seen_run`` and monotonic counters only;
+        it never overwrites the first-seen identity or downgrades a status.
+        """
+        now = models.utcnow_iso()
+        stats = {"inserted": 0, "updated": 0, "skipped": 0}
+        for rec in records:
+            sid = str(rec.get("signal_id") or "")
+            eid = str(rec.get("entity_id") or "")
+            if not sid or not eid:
+                stats["skipped"] += 1
+                continue
+            row = self.conn.execute(
+                "SELECT engagement_total, relevance, signal_status FROM signals"
+                " WHERE signal_id=?", (sid,)).fetchone()
+            if row is None:
+                self.conn.execute(
+                    "INSERT INTO signals (signal_id, entity_id, run_id, query, lane, family,"
+                    " title, url, summary, published_at, observed_at, cluster_key, cluster_title,"
+                    " cluster_sources, engagement, engagement_total, relevance, signal_status,"
+                    " window_status, first_seen_run, last_seen_run, created_at, updated_at)"
+                    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (sid, eid, str(rec.get("run_id") or ""), str(rec.get("query") or ""),
+                     str(rec.get("lane") or "unknown"), str(rec.get("family") or "other"),
+                     str(rec.get("title") or ""), rec.get("url"), rec.get("summary"),
+                     rec.get("published_at"), str(rec.get("observed_at") or now),
+                     rec.get("cluster_key"), rec.get("cluster_title"),
+                     json.dumps(rec.get("cluster_sources") or [], ensure_ascii=False),
+                     json.dumps(rec.get("engagement") or {}, ensure_ascii=False),
+                     float(rec.get("engagement_total") or 0.0),
+                     float(rec.get("relevance") or 0.0),
+                     str(rec.get("signal_status") or "unknown"),
+                     str(rec.get("window_status") or "in_window"),
+                     str(rec.get("first_seen_run") or rec.get("run_id") or ""),
+                     str(rec.get("last_seen_run") or rec.get("run_id") or ""),
+                     now, now),
+                )
+                stats["inserted"] += 1
+            else:
+                total = max(float(row["engagement_total"] or 0.0),
+                            float(rec.get("engagement_total") or 0.0))
+                relevance = max(float(row["relevance"] or 0.0),
+                                float(rec.get("relevance") or 0.0))
+                status = str(rec.get("signal_status") or "unknown")
+                if self._status_rank(status) < self._status_rank(row["signal_status"]):
+                    status = row["signal_status"]
+                self.conn.execute(
+                    "UPDATE signals SET last_seen_run=?, engagement=?, engagement_total=?,"
+                    " relevance=?, signal_status=?, updated_at=? WHERE signal_id=?",
+                    (str(rec.get("last_seen_run") or rec.get("run_id") or ""),
+                     json.dumps(rec.get("engagement") or {}, ensure_ascii=False),
+                     total, relevance, status, now, sid),
+                )
+                stats["updated"] += 1
+        self.conn.commit()
+        return stats
+
+    def signals_by_entity(self, entity_ids: list, max_clusters: int = 3,
+                          max_items: int = 3) -> dict:
+        """Group stored signals per entity, ordered by cluster attention then date."""
+        ids = [str(e) for e in dict.fromkeys(entity_ids or []) if e]
+        if not ids:
+            return {}
+        q = ",".join("?" * len(ids))
+        rows = self.conn.execute(
+            f"SELECT * FROM signals WHERE entity_id IN ({q})"
+            " ORDER BY published_at DESC, signal_id", ids).fetchall()
+        groups: dict = {}
+        for row in rows:
+            eid = row["entity_id"]
+            key = row["cluster_key"] or row["signal_id"]
+            group = groups.setdefault((eid, key), {
+                "cluster_key": key,
+                "title": row["cluster_title"] or row["title"],
+                "sources": json.loads(row["cluster_sources"] or "[]"),
+                "engagement_total": float(row["engagement_total"] or 0.0),
+                "published_at": row["published_at"],
+                "status": row["signal_status"],
+                "items": [],
+            })
+            group["engagement_total"] = max(
+                group["engagement_total"], float(row["engagement_total"] or 0.0))
+            if group["published_at"] and row["published_at"]:
+                group["published_at"] = max(group["published_at"], row["published_at"])
+            elif row["published_at"]:
+                group["published_at"] = row["published_at"]
+            if self._status_rank(row["signal_status"]) > self._status_rank(group["status"]):
+                group["status"] = row["signal_status"]
+            group["items"].append({
+                "lane": row["lane"],
+                "title": row["title"],
+                "url": row["url"],
+                "summary": row["summary"],
+                "published_at": row["published_at"],
+                "relevance": float(row["relevance"] or 0.0),
+                "status": row["signal_status"],
+            })
+        out: dict = {}
+        for (eid, _key), group in groups.items():
+            group["items"] = group["items"][:max(1, max_items)]
+            out.setdefault(eid, []).append(group)
+        for eid, clusters in out.items():
+            clusters.sort(key=lambda c: (-c["engagement_total"], str(c["published_at"] or ""), c["cluster_key"]))
+            out[eid] = clusters[:max(1, max_clusters)]
+        return out
+
+    def save_signal_pending(self, signal_id: str, reason: str, payload: dict) -> None:
+        self.conn.execute(
+            "INSERT OR REPLACE INTO signal_pending (signal_id, reason, payload, created_at)"
+            " VALUES (?,?,?,?)",
+            (signal_id, reason, json.dumps(payload, ensure_ascii=False),
+             models.utcnow_iso()),
+        )
+        self.conn.commit()
+
+    def load_signal_pending(self) -> list:
+        rows = self.conn.execute(
+            "SELECT * FROM signal_pending ORDER BY created_at").fetchall()
+        return [{"signal_id": r["signal_id"], "reason": r["reason"],
+                 "payload": json.loads(r["payload"]), "created_at": r["created_at"]}
+                for r in rows]
+
+    def record_signal_run(self, run: dict) -> None:
+        self.conn.execute(
+            "INSERT OR REPLACE INTO signal_runs (run_id, entity_id, query_label,"
+            " schema_version, outcome, source_status, usage, cost_usd, started_at, finished_at)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (str(run.get("run_id") or ""), str(run.get("entity_id") or ""),
+             str(run.get("query_label") or ""), run.get("schema_version"),
+             str(run.get("outcome") or "error"),
+             str(run.get("source_status") or "{}"), str(run.get("usage") or "{}"),
+             float(run.get("cost_usd") or 0.0), str(run.get("started_at") or ""),
+             run.get("finished_at")),
+        )
+        self.conn.commit()
+
+    def signal_runs_since(self, start_iso: str) -> int:
+        start = self._parse_dt(start_iso)
+        rows = self.conn.execute("SELECT started_at FROM signal_runs").fetchall()
+        count = 0
+        for row in rows:
+            try:
+                if self._parse_dt(row["started_at"]) >= start:
+                    count += 1
+            except Exception:
+                continue
+        return count
+
+    def signal_summary(self) -> dict:
+        total = self.conn.execute("SELECT COUNT(*) c FROM signals").fetchone()["c"]
+        entities = self.conn.execute(
+            "SELECT COUNT(DISTINCT entity_id) c FROM signals").fetchone()["c"]
+        clusters = self.conn.execute(
+            "SELECT COUNT(DISTINCT entity_id || '|' || COALESCE(cluster_key, signal_id)) c"
+            " FROM signals").fetchone()["c"]
+        pending = self.conn.execute(
+            "SELECT COUNT(*) c FROM signal_pending").fetchone()["c"]
+        runs = self.conn.execute("SELECT COUNT(*) c FROM signal_runs").fetchone()["c"]
+        outcomes = {
+            r["outcome"]: r["c"] for r in self.conn.execute(
+                "SELECT outcome, COUNT(*) c FROM signal_runs GROUP BY outcome").fetchall()
+        }
+        return {
+            "signals": int(total),
+            "entities": int(entities),
+            "clusters": int(clusters),
+            "pending": int(pending),
+            "runs": int(runs),
+            "outcomes": outcomes,
+        }

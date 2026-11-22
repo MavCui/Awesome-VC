@@ -38,9 +38,12 @@ PRIVATE_HOST_SUFFIXES = (
 PRIVATE_HOST_EXACT = {"localhost", "localhost.localdomain", "metadata.google.internal"}
 
 _REDACT_KEY_RE = re.compile(
-    r"(email|e-mail|phone|mobile|whatsapp|telegram|signal|contact|person|people|"
+    r"(email|e-mail|phone|mobile|whatsapp|telegram|contact|person|people|"
     r"founder|linkedin|twitter|x_handle|bio|private|secret|token|api[_-]?key|"
-    r"authorization|bearer|headcount)",
+    r"authorization|bearer|headcount"
+    # Signal-the-messenger handles only: a bare `signal` key or `signal-*`,
+    # not radar's own `signals` / `signal_runs` / `signal_coverage` namespace.
+    r"|signal(?=$|[^A-Za-z_]))",
     re.IGNORECASE,
 )
 # Numeric accounting keys that must NOT be redacted even if they contain "token".
@@ -51,7 +54,10 @@ _SAFE_METRIC_KEY_RE = re.compile(
 )
 _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
 _PROFILE_RE = re.compile(
-    r"(?:linkedin\.com/in/[A-Za-z0-9_\-]+|(?:twitter|x)\.com/[A-Za-z0-9_]+)",
+    # Bare profile homepages only. Content URLs such as
+    # x.com/<handle>/status/<id> must stay clickable evidence links.
+    r"(?:linkedin\.com/in/[A-Za-z0-9_\-]+"
+    r"|(?:twitter|x)\.com/[A-Za-z0-9_]+(?=$|[?#&\"'<\s]))",
     re.IGNORECASE,
 )
 _SECRET_RE = re.compile(
@@ -290,6 +296,39 @@ def public_record(record):
         return out
     if isinstance(record, list):
         return [public_record(item) for item in record]
+    if isinstance(record, str):
+        return _redact_scalar(record)
+    return record
+
+
+_SIGNAL_DROP_KEY_RE = re.compile(
+    r"(author|handle|bio|email|e-mail|phone|mobile|linkedin|person|founder|"
+    r"contact|avatar|profile)",
+    re.IGNORECASE,
+)
+
+
+def sanitize_signal_text(text: str) -> str:
+    """Redact contacts, profile URLs and credentials from one signal string."""
+    return _redact_scalar(str(text))
+
+
+def public_signal_record(record):
+    """Public projection for signal rows.
+
+    Signals are public content, not people: author identity keys are dropped
+    while the content URL stays clickable. Never mutates the input.
+    """
+    if isinstance(record, dict):
+        out = {}
+        for key, val in record.items():
+            if isinstance(key, str) and _SIGNAL_DROP_KEY_RE.search(key):
+                out[key] = REDACTED
+            else:
+                out[key] = public_signal_record(val)
+        return out
+    if isinstance(record, list):
+        return [public_signal_record(item) for item in record]
     if isinstance(record, str):
         return _redact_scalar(record)
     return record

@@ -58,12 +58,43 @@ What each run produces:
   false canonical entity);
 - a **handoff** research queue for bilingual China/global deep research;
 - a **source/provider status** panel that honestly shows `not_configured`;
-- a **budget ledger** with daily/weekly request + token caps and soft/hard stops.
+- a **budget ledger** with daily/weekly request + token caps and soft/hard stops;
+- an optional **external signal block** (last30days) on existing cards.
 
-A run id is derived from `mode + window + a fingerprint of enabled sources and
-research providers`. Re-running the same (window, config) is idempotent — the run
-is flagged `redelivered` and no duplicate rows are written. Enabling a new source
-yields a **new** run id so newly discovered entries are not falsely suppressed.
+### Optional external signal layer (last30days, off by default)
+
+A social/attention evidence layer can be attached to entities already selected
+by the radar. It is deliberately **not** a source adapter:
+
+```bash
+python -m radar signal --entity-id <entity_id> --as-of 2026-11-22 --days 7
+```
+
+- **attach-only** — no entity creation, no bucket entry, no `pending_review`;
+  social posts have no doi/arxiv/github/domain anchor, so they must never vote
+  on identity;
+- **keyless lanes only** — paid/consent lanes (`x`, `linkedin`, `tiktok`, …)
+  are refused by config and by a runtime lane assertion;
+- **cost isolation** — subprocess with a throwaway `HOME` and an env allowlist,
+  so the host's own paid keys/cookies are not inherited; `--no-browser-cookies`
+  is always passed;
+- **pinned contract** — agent JSON `schema_version=1.4`, drift fails closed;
+- **reach ≠ independent evidence** — signal families are kept separate from
+  publisher/issuer evidence and never raise the corroboration count;
+- **window discipline** — radar's half-open `[start, end)` maps to
+  `--as-of (end-1d) --days (span-1)`, then a second `published_at` filter drops
+  out-of-window items instead of backfilling them.
+
+Enable it with `signals.last30days.enabled=true` and point `engine_dir` at either
+the upstream repo root or its `skills/last30days` directory (Python ≥3.12).
+Tables `signals` / `signal_pending` / `signal_runs` live in the same private
+store; none of them participate in the three buckets.
+
+A run id is derived from `mode + window + a fingerprint of enabled sources,
+research providers, and the signal layer switch/lanes`. Re-running the same
+(window, config) is idempotent — the run is flagged `redelivered` and no
+duplicate rows are written. Enabling a new source yields a **new** run id so
+newly discovered entries are not falsely suppressed.
 
 ### Honest constraints (read before assuming)
 

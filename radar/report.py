@@ -69,7 +69,107 @@ def _first(d: Any, *keys: str, default: Any = None) -> Any:
 # entity card (shared across the three buckets)
 # ---------------------------------------------------------------------------
 
-def _entity_card(entity: Dict[str, Any], bucket_label: str) -> str:
+def _signal_block(clusters: List[Dict[str, Any]]) -> str:
+    """Attached external-attention evidence. Never an independent corroboration."""
+    if not clusters:
+        return ""
+    rows: List[str] = []
+    for c in clusters[:3]:
+        if not isinstance(c, dict):
+            continue
+        title = _first(c, "title", default="(signal)")
+        lanes = _as_list(c.get("sources"))
+        when = str(_first(c, "published_at", default=""))[:10]
+        heat = _first(c, "engagement_total", default=None)
+        status = _first(c, "status", default="")
+        if status not in ("", "ok"):
+            kind = "err" if status == "contradicted" else "ok"
+            status_chip = f"<span class='chip {kind}'>{_esc(status)}</span>"
+        else:
+            status_chip = ""
+        heat_text = f"{heat:g}" if isinstance(heat, (int, float)) else heat
+        meta_bits = [
+            " · ".join(_esc(str(x)) for x in lanes[:4]) if lanes else "",
+            _esc(when) if when else "",
+            f"热度 {_esc(heat_text)}" if heat not in (None, "", 0) else "",
+        ]
+        meta = " · ".join(b for b in meta_bits if b)
+        items = [i for i in _as_list(c.get("items")) if isinstance(i, dict)]
+        links: List[str] = []
+        for it in items[:2]:
+            u = _safe_href(_first(it, "url", default=""))
+            if u:
+                links.append(f"<a href='{u}' rel='noopener nofollow'>来源 ↗</a>")
+        rows.append(
+            "<li>"
+            f"<strong>{_esc(title)}</strong> {status_chip}"
+            f"<div class='muted'>{meta}</div>"
+            f"{(' ' + ' · '.join(links)) if links else ''}"
+            "</li>"
+        )
+    return (
+        "<div class='sig'>"
+        "<h4>外部信号 <span class='muted'>last30days · 注意力仅作线索，不等于独立佐证</span></h4>"
+        "<ul class='sig-list'>" + "".join(rows) + "</ul>"
+        "</div>"
+    )
+
+
+def _signal_panel(coverage: Dict[str, Any], summary: Dict[str, Any],
+                  runs: List[Dict[str, Any]]) -> str:
+    coverage = coverage if isinstance(coverage, dict) else {}
+    if coverage.get("provider") != "last30days":
+        return ""
+    status = (coverage.get("status") or coverage.get("blocked")
+              or coverage.get("skipped") or ("configured" if coverage.get("configured") else "off"))
+    kind = "ok" if status == "ok" else ("warn" if status in ("partial", "skipped", "blocked") else "info")
+    blocked = coverage.get("blocked") or coverage.get("skipped") or ""
+    lanes = _as_list(coverage.get("lanes_requested"))
+    rows: List[str] = []
+    for ent in _as_list(coverage.get("entities")):
+        if not isinstance(ent, dict):
+            continue
+        outcome = _first(ent, "outcome", default="?")
+        ck = "ok" if outcome == "ok" else ("warn" if outcome == "nothing_solid" else "err")
+        rows.append(
+            f"<li>{_esc(_first(ent, 'name', 'entity_id', default='?'))}"
+            f" <span class='chip {ck}'>{_esc(outcome)}</span>"
+            f" <span class='muted'>signals: {_esc(_first(ent, 'signals', default=0))}</span></li>"
+        )
+    summary = summary if isinstance(summary, dict) else {}
+    totals = (
+        f"累计信号 {_esc(summary.get('signals', 0))} · "
+        f"覆盖实体 {_esc(summary.get('entities', 0))} · "
+        f"聚类 {_esc(summary.get('clusters', 0))} · "
+        f"引擎运行 {_esc(summary.get('runs', 0))}"
+    )
+    body = ("<ul class='queue'>" + "".join(rows) + "</ul>") if rows else ""
+    run_rows: List[str] = []
+    for r in runs[:6]:
+        if isinstance(r, dict):
+            run_rows.append(
+                f"<li>{_esc(_first(r, 'entity_id', default='?'))} · "
+                f"<span class='chip'>{_esc(_first(r, 'outcome', default='?'))}</span> · "
+                f"{_esc(_first(r, 'schema_version', default=''))}</li>"
+            )
+    runs_html = ("<ul class='queue'>" + "".join(run_rows) + "</ul>") if run_rows else ""
+    return f"""
+    <section class="panel">
+      <h2>外部信号层 / signal layer <span class="count">last30days</span></h2>
+      <div class="badges" style="margin:4px 0 8px;">
+        {_badge(str(status), kind)}
+        {_badge('schema ' + str(coverage.get('schema_version', '')), 'info')}
+        {_badge('lanes: ' + (', '.join(str(x) for x in lanes[:5]) or '—'), 'info')}
+        {_badge(blocked, 'err') if blocked else ''}
+      </div>
+      <p class="meta muted">{totals}。信号为外部注意力线索，未注册为实体、未进入三桶、未参与独立佐证计数。</p>
+      {body}
+      {runs_html}
+    </section>"""
+
+
+def _entity_card(entity: Dict[str, Any], bucket_label: str,
+                 signal_clusters: List[Dict[str, Any]] | None = None) -> str:
     name = _first(entity, "name", "title", "display_name", default="(unnamed)")
     etype = _first(entity, "entity_type", default="unknown")
     industry = _first(entity, "primary_industry", default="未标注")
@@ -143,14 +243,20 @@ def _entity_card(entity: Dict[str, Any], bucket_label: str) -> str:
       {f'<p class="reason">{_esc(reason)}</p>' if reason else ''}
       {events_html}
       {ev_html}
+      {_signal_block(signal_clusters or [])}
     </article>"""
 
 
-def _bucket_section(title: str, entities: List[Dict[str, Any]], kind: str) -> str:
+def _bucket_section(title: str, entities: List[Dict[str, Any]], kind: str,
+                    signals_by_entity: Dict[str, List[Dict[str, Any]]] | None = None) -> str:
+    sig_map = signals_by_entity if isinstance(signals_by_entity, dict) else {}
     if not entities:
         body = "<p class='empty'>无条目 / none in this window</p>"
     else:
-        body = "".join(_entity_card(e, title) for e in entities)
+        body = "".join(
+            _entity_card(e, title, sig_map.get(str(e.get("entity_id") or "")) or [])
+            for e in entities
+        )
     return f"""
     <section class="bucket">
       <h2>{_esc(title)} <span class="count">{len(entities)}</span></h2>
@@ -301,6 +407,10 @@ def render_html(bundle: Dict[str, Any]) -> str:
     errors = _as_list(bundle.get("errors"))
     budget_summary = bundle.get("budget") if isinstance(bundle.get("budget"), dict) else {}
     providers = bundle.get("providers") if isinstance(bundle.get("providers"), dict) else {}
+    sig_coverage = bundle.get("signal_coverage") if isinstance(bundle.get("signal_coverage"), dict) else {}
+    sig_summary = bundle.get("signal_summary") if isinstance(bundle.get("signal_summary"), dict) else {}
+    sig_runs = _as_list(bundle.get("signal_runs"))
+    sig_map = bundle.get("signals_by_entity") if isinstance(bundle.get("signals_by_entity"), dict) else {}
 
     mode = _first(meta, "mode", default="offline")
     as_of = _first(meta, "as_of", default="")
@@ -342,13 +452,20 @@ def render_html(bundle: Dict[str, Any]) -> str:
     table.btable thead th{background:#f1f4f9;}
     footer{margin-top:28px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;}
     a{color:var(--accent);word-break:break-all;}
+    .sig{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;}
+    .sig h4{font-size:12px;margin:0 0 4px;color:var(--muted);font-weight:600;}
+    .sig ul.sig-list{list-style:none;margin:0;padding-left:0;font-size:12px;}
+    .sig ul.sig-list li{padding:3px 0;border-top:1px dotted var(--line);}
+    .sig ul.sig-list li:first-child{border-top:none;}
+    .sig .muted{font-size:11px;}
     """.strip()
 
     cards = "\n".join([
-        _bucket_section("新入库 / new to store", _as_list(buckets.get("new_discoveries")), "new"),
-        _bucket_section("重大更新 / major updates", _as_list(buckets.get("major_updates")), "upd"),
+        _bucket_section("新入库 / new to store", _as_list(buckets.get("new_discoveries")), "new", sig_map),
+        _bucket_section("重大更新 / major updates", _as_list(buckets.get("major_updates")), "upd", sig_map),
         _backfill_section("历史信号补录 / historical signal backfills", _as_list(buckets.get("historical_backfills"))),
     ])
+    signal_panel = _signal_panel(sig_coverage, sig_summary, sig_runs)
 
     # Unique-entity count across the entity-level buckets. Backfills are EVENT
     # rows about the same entities, so they must not be summed into a deal count.
@@ -398,6 +515,7 @@ def render_html(bundle: Dict[str, Any]) -> str:
   {_budget_panel(budget_summary)}
   {summary_banner}
   {cards}
+  {signal_panel}
   {_queue_panel("待审 / 不确定性队列", pending, "无待审条目")}
   {_queue_panel("研究 / 探索队列 (handoff)", handoffs, "暂无待人工深研项")}
   {_error_panel(errors, providers)}

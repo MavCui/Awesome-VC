@@ -194,6 +194,30 @@
       ],
       "note": "Offline canned observations for deterministic tests and default offline demo. No network.",
       "handoff": null
+    },
+    {
+      "source": "last30days_signal",
+      "family": "social_signal",
+      "status": "available_optional",
+      "endpoint": "subprocess:scripts/last30days.py",
+      "live_tested": false,
+      "adapter_implemented": true,
+      "adapter_validated": true,
+      "adapter_validated_at": "2026-11-22 (mock contract 1.4)",
+      "endpoint_probed": null,
+      "permission": "subprocess_optional_keyless_only",
+      "auth_env": null,
+      "official_docs": "https://github.com/mvanhorn/last30days-skill/blob/main/docs/reference/json-export.md",
+      "default_enabled": false,
+      "entity_type_hint": null,
+      "limits": [
+        "attach-only: never creates entities",
+        "keyless lanes only (no cookies, no credits)",
+        "schema_version 1.4 pinned; drift fails closed",
+        "weekly / on-demand only"
+      ],
+      "note": "External evidence layer invoked by the runner AFTER store.process. Not part of sources.collect; not part of the three buckets.",
+      "handoff": null
     }
   ],
   "web_discovery_targets": [

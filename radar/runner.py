@@ -21,7 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 from . import report as _report
@@ -42,7 +42,7 @@ def _utcnow() -> str:
 
 def _default_collab() -> SimpleNamespace:
     from . import budget, config, security, timewindows
-    from . import research, sources
+    from . import research, sources, signals
     from . import store as store_mod
 
     return SimpleNamespace(
@@ -53,6 +53,7 @@ def _default_collab() -> SimpleNamespace:
         store=store_mod,
         sources=sources,
         research=research,
+        signals=signals,
     )
 
 
@@ -71,10 +72,15 @@ def _config_fingerprint(cfg: dict) -> str:
         if isinstance(row, dict) and row.get("enabled")
     )
     research = cfg.get("research") or {}
+    sig = ((cfg.get("signals") or {}).get("last30days") or {})
     fp = {
         "sources": enabled,
         "search_provider": research.get("search_provider"),
         "llm_provider": research.get("llm_provider"),
+        "signals": {
+            "enabled": bool(sig.get("enabled")),
+            "lanes": sorted(sig.get("lanes") or []),
+        },
     }
     return hashlib.sha1(json.dumps(fp, sort_keys=True).encode("utf-8")).hexdigest()[:8]
 
@@ -93,6 +99,37 @@ def _make_run_id(mode: str, window: dict, config_fp: str = "") -> str:
     )
     digest = hashlib.sha1(payload.encode("utf-8")).hexdigest()[:12]
     return f"radar-{mode}-{window.get('as_of', '')}-{digest}"
+
+
+_EMPTY_SIGNALS = {
+    "signals": [], "pending": [], "runs": [], "errors": [],
+    "candidates": 0,
+    "coverage": {"configured": False, "status": "disabled"},
+}
+
+
+def _collect_signals(c, cfg: dict, store, buckets: dict, window: dict,
+                     budget, run_id: str) -> dict:
+    """Optional external signal layer. Never allowed to break the core run."""
+    sig_cfg = ((cfg.get("signals") or {}).get("last30days") or {})
+    if not sig_cfg.get("enabled"):
+        return dict(_EMPTY_SIGNALS)
+    mod = getattr(c, "signals", None)
+    if mod is None:
+        return {**_EMPTY_SIGNALS,
+                "errors": [{"source": "last30days", "reason": "not_configured",
+                            "message": "signals module unavailable in this runtime"}],
+                "coverage": {"configured": False, "status": "not_configured"}}
+    try:
+        candidates = mod.select_candidates(buckets, cfg)
+        out = mod.collect(candidates, window, cfg, budget, store=store, run_id=run_id) or {}
+        out.setdefault("candidates", len(candidates))
+        return out
+    except Exception as exc:  # fail soft: signals are an enhancement, not the core
+        return {**_EMPTY_SIGNALS,
+                "errors": [{"source": "last30days", "reason": "error",
+                            "message": str(exc)[:200]}],
+                "coverage": {"configured": False, "status": "error"}}
 
 
 def execute(
@@ -131,6 +168,9 @@ def execute(
     budget = c.budget.BudgetLedger(cfg, period=period)
     store = c.store.RadarStore(spath)
     cursors = store.cursors() or {}
+    rid = run_id or _make_run_id(mode, window, _config_fingerprint(cfg))
+    existing = store.load_checkpoint(rid)
+    redelivered = bool(existing and existing.get("deliver_status") == "delivered")
 
     # ---- collect (B) -------------------------------------------------------
     collect = c.sources.collect(cfg, window, cursors, budget) or {}
@@ -149,17 +189,82 @@ def execute(
     }
     pending = proc.get("pending") or []
 
+    # ---- external signals (optional, attach-only) -------------------------
+    # Runs after bucketing so only entities already in the store receive
+    # signals. Signals never create entities or enter pending_review.
+    sig = _collect_signals(c, cfg, store, buckets, window, budget, rid)
+    signal_attach = {}
+    if sig.get("signals") and hasattr(store, "attach_signals"):
+        try:
+            signal_attach = store.attach_signals(sig["signals"]) or {}
+        except Exception as exc:
+            sig.setdefault("errors", []).append(
+                {"source": "last30days", "reason": "store_error", "message": str(exc)[:200]})
+    for item in sig.get("pending") or []:
+        if hasattr(store, "save_signal_pending"):
+            try:
+                store.save_signal_pending(
+                    str(item.get("signal_id") or ""),
+                    str(item.get("reason") or "unresolved"),
+                    item,
+                )
+            except Exception:
+                pass
+    signal_summary = {}
+    if hasattr(store, "signal_summary"):
+        try:
+            signal_summary = store.signal_summary() or {}
+        except Exception:
+            signal_summary = {}
+    signal_groups = {}
+    sig_cfg = ((cfg.get("signals") or {}).get("last30days") or {})
+    if sig_cfg.get("enabled") and hasattr(store, "signals_by_entity"):
+        ids = [
+            e.get("entity_id")
+            for key in ("new_discoveries", "major_updates")
+            for e in (buckets.get(key) or [])
+            if isinstance(e, dict) and e.get("entity_id")
+        ]
+        try:
+            signal_groups = store.signals_by_entity(
+                ids,
+                max_clusters=int(sig_cfg.get("max_signals_per_entity", 3)),
+                max_items=int(sig_cfg.get("max_items_per_cluster", 3)),
+            )
+        except Exception:
+            signal_groups = {}
+
     # ---- enrich / research queue (B) --------------------------------------
     enrich = c.research.enrich(observations, cfg, budget) or {}
     handoffs = enrich.get("handoffs") or []
     enrich_errors = enrich.get("errors") or []
 
-    rid = run_id or _make_run_id(mode, window, _config_fingerprint(cfg))
-    existing = store.load_checkpoint(rid)
-    redelivered = bool(existing and existing.get("deliver_status") == "delivered")
-
     budget_summary = budget.summary() or {}
     research_cfg = cfg.get("research") or {}
+    signal_errors = sig.get("errors") or []
+
+    # A redelivered run with no new candidates reuses the signals already
+    # delivered in its checkpoint instead of re-rendering an empty layer.
+    carried = {}
+    sig_on = bool(((cfg.get("signals") or {}).get("last30days") or {}).get("enabled"))
+    if sig_on and existing and not sig.get("candidates") and not sig.get("signals"):
+        prior = existing.get("bundle") or {}
+        carried = {
+            "signals": prior.get("signals") or [],
+            "signal_runs": prior.get("signal_runs") or [],
+            "signal_coverage": prior.get("signal_coverage") or {},
+            "signals_by_entity": prior.get("signals_by_entity") or {},
+            "signal_pending": prior.get("signal_pending") or [],
+            "signal_attach": prior.get("signal_attach") or {},
+            "signal_summary": prior.get("signal_summary") or {},
+        }
+    signals_rows = carried.get("signals") if carried else (sig.get("signals") or [])
+    signal_runs_rows = carried.get("signal_runs") if carried else (sig.get("runs") or [])
+    signal_cov = carried.get("signal_coverage") if carried else (sig.get("coverage") or {})
+    signal_pending_rows = carried.get("signal_pending") if carried else (sig.get("pending") or [])
+    signal_groups_out = carried.get("signals_by_entity") if carried else signal_groups
+    signal_attach_out = carried.get("signal_attach") if carried else signal_attach
+    signal_summary_out = signal_summary or (carried.get("signal_summary") or {})
 
     bundle = {
         "meta": {
@@ -173,8 +278,15 @@ def execute(
         "window": window,
         "buckets": buckets,
         "pending": pending,
+        "signals": signals_rows or [],
+        "signal_pending": signal_pending_rows or [],
+        "signal_runs": signal_runs_rows or [],
+        "signal_coverage": signal_cov or {},
+        "signal_summary": signal_summary_out,
+        "signal_attach": signal_attach_out,
+        "signals_by_entity": signal_groups_out,
         "handoffs": handoffs,
-        "errors": list(collect_errors) + list(enrich_errors),
+        "errors": list(collect_errors) + list(enrich_errors) + list(signal_errors),
         "sources": sources_meta,
         "budget": budget_summary,
         "providers": {
@@ -205,6 +317,15 @@ def execute(
         except Exception:
             pass
 
+    signal_counts = {
+        "signals": len(public.get("signals") or []),
+        "runs": len(public.get("signal_runs") or []),
+        "entities": len({s.get("entity_id") for s in (public.get("signals") or [])
+                         if isinstance(s, dict) and s.get("entity_id")}),
+        "pending": len(public.get("signal_pending") or []),
+        "status": (public.get("signal_coverage") or {}).get("status"),
+    }
+
     state = {
         "run_id": rid,
         "mode": mode,
@@ -215,6 +336,7 @@ def execute(
         "content_sha256": content_sha,
         "redelivered": redelivered,
         "bucket_counts": {k: len(v) for k, v in buckets.items()},
+        "signal_counts": signal_counts,
         "generated_at": now or _utcnow(),
         "bundle": public,
     }
@@ -227,9 +349,10 @@ def execute(
         "window": window,
         "baseline": baseline,
         "counts": {k: len(v) for k, v in buckets.items()},
+        "signals": signal_counts,
         "pending": len(pending),
         "handoffs": len(handoffs),
-        "errors": len(collect_errors) + len(enrich_errors),
+        "errors": len(collect_errors) + len(enrich_errors) + len(signal_errors),
         "out_dir": out_root,
         "json": json_path,
         "html": html_path,
@@ -287,3 +410,84 @@ def correct(entity_id: str, patch: dict, reason: str,
     store.correct(entity_id, patch, reason)
     return {"corrected": entity_id, "reason": reason, "patch": patch,
             "store": spath}
+
+
+def _adhoc_window(as_of: str, days: int, tz_name: str) -> dict:
+    from zoneinfo import ZoneInfo
+    tz = ZoneInfo(tz_name)
+    anchor = datetime.fromisoformat(str(as_of))
+    if anchor.tzinfo is None:
+        anchor = anchor.replace(tzinfo=tz)
+    anchor = anchor.astimezone(tz)
+    end = anchor.replace(hour=0, minute=0, second=0, microsecond=0)
+    start = end - timedelta(days=max(1, int(days)))
+    iso = lambda dt: dt.isoformat(timespec="seconds")
+    return {
+        "mode": "on_demand",
+        "as_of": iso(anchor),
+        "timezone": tz_name,
+        "start": iso(start),
+        "end": iso(end),
+        "lookback_start": iso(start),
+    }
+
+
+def signal_entity(
+    entity_id: str,
+    as_of: str,
+    days: int = 7,
+    timezone: str | None = None,
+    config_path: str | None = None,
+    store_path: str | None = None,
+    out_dir: str | None = None,
+    collab: SimpleNamespace | None = None,
+) -> dict:
+    """On-demand external signals for one existing entity (L2 prep)."""
+    c = collab or _default_collab()
+    cfg = c.config.load_config(config_path) or {}
+    tz = timezone or cfg.get("timezone", "Asia/Shanghai")
+    cfg.setdefault("store", {})
+    if store_path:
+        cfg["store"]["path"] = store_path
+    repo = _repo_root()
+    spath = _expand(cfg["store"].get("path", "~/.local/share/awesome-vc/radar.sqlite3"))
+    c.security.ensure_private_path(spath, repo=repo)
+
+    store = c.store.RadarStore(spath)
+    entity = store.get_entity(entity_id) if hasattr(store, "get_entity") else None
+    if not entity:
+        raise ValueError(f"unknown entity_id: {entity_id}")
+
+    window = _adhoc_window(as_of, days, tz)
+    budget = c.budget.BudgetLedger(cfg, period="weekly")
+    run_id = f"signal-{window['as_of'][:10]}-{days}d-{entity_id.replace(':', '_')}"
+    candidate = {**entity, "bucket_reason": "on_demand", "priority": 0.0}
+
+    mod = getattr(c, "signals", None)
+    if mod is None:
+        raise ValueError("signals module unavailable")
+    result = mod.collect([candidate], window, cfg, budget, store=store, run_id=run_id)
+    attach = store.attach_signals(result.get("signals") or []) if hasattr(store, "attach_signals") else {}
+    clusters = store.signals_by_entity([entity_id]) if hasattr(store, "signals_by_entity") else {}
+
+    out_root = _expand(out_dir or cfg.get("output", {}).get("dir", "~/.local/share/awesome-vc/out"))
+    c.security.ensure_private_path(out_root, repo=repo)
+    os.makedirs(out_root, exist_ok=True)
+    path = os.path.join(out_root, f"signal-{entity_id.replace(':', '_')}-{window['as_of'][:10]}.json")
+    payload = {
+        "entity": entity,
+        "window": window,
+        "coverage": result.get("coverage"),
+        "runs": result.get("runs"),
+        "errors": result.get("errors"),
+        "attach": attach,
+        "signals": result.get("signals"),
+        "clusters": clusters.get(entity_id, []),
+    }
+    payload = c.security.public_record(payload)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(_report.render_json(payload))
+    return {"entity_id": entity_id, "run_id": run_id, "window": window,
+            "signals": len(result.get("signals") or []),
+            "attach": attach, "clusters": len(clusters.get(entity_id, [])),
+            "out": path, "coverage": result.get("coverage")}
