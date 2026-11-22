@@ -545,7 +545,9 @@ def _engagement_total(engagement: Any) -> float:
 def _normalize_status(verdict: Optional[str], url: str, entity_domain: str) -> str:
     if verdict == "contradicted":
         return "contradicted"
-    if verdict == "current" and entity_domain and _domain(url).endswith(entity_domain):
+    host = _domain(url)
+    if verdict == "current" and entity_domain and (
+            host == entity_domain or host.endswith("." + entity_domain)):
         return "confirmed"
     return "unknown"
 
@@ -687,7 +689,7 @@ def _coverage(status_row: dict, cfg: dict, lanes: list, window: dict) -> dict:
         "provider": "last30days",
         "configured": bool(status_row.get("configured")),
         "reason": status_row.get("reason"),
-        "engine_dir": status_row.get("engine_dir"),
+        # Never publish a local engine path in the public bundle.
         "schema_version": PINNED_SCHEMA_VERSION,
         "lanes_requested": lanes,
         "window": {"start": window.get("start"), "end": window.get("end")},

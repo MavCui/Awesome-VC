@@ -373,6 +373,8 @@ def test_runner_attaches_signals_and_renders_block(tmp_path):
     bundle = json.loads(open(res["json"], encoding="utf-8").read())
     assert bundle["signals_by_entity"]
     assert bundle["signal_coverage"]["provider"] == "last30days"
+    assert "engine_dir" not in bundle["signal_coverage"]
+    assert str(tmp_path) not in json.dumps(bundle, ensure_ascii=False)
     page = open(res["html"], encoding="utf-8").read()
     assert "外部信号" in page
     assert "外部信号层" in page
