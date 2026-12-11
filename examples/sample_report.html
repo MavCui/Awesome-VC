@@ -29,7 +29,16 @@
     table.btable th:first-child,table.btable td:first-child{text-align:left;color:var(--muted);}
     table.btable thead th{background:#f1f4f9;}
     footer{margin-top:28px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;}
-    a{color:var(--accent);word-break:break-all;}</style>
+    a{color:var(--accent);word-break:break-all;}
+    .company-readout{margin:8px 0 4px;padding-left:9px;border-left:3px solid var(--accent);font-size:14px;}
+    .company-profile{margin:4px 0 10px;font-size:13px;} .company-profile summary{cursor:pointer;color:var(--accent);}
+    .company-profile li{margin:5px 0;}
+    .sig{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;}
+    .sig h4{font-size:12px;margin:0 0 4px;color:var(--muted);font-weight:600;}
+    .sig ul.sig-list{list-style:none;margin:0;padding-left:0;font-size:12px;}
+    .sig ul.sig-list li{padding:3px 0;border-top:1px dotted var(--line);}
+    .sig ul.sig-list li:first-child{border-top:none;}
+    .sig .muted{font-size:11px;}</style>
 </head>
 <body>
 <div class="wrap">
@@ -39,18 +48,18 @@
       <span class="badge ok">首次基线 baseline</span> <span class="badge info">mode: offline</span> <span class="badge warn">示例 / SIMULATED SANITIZED SAMPLE</span>
     </div>
     <div class="row">
-      <span>run_id: radar-daily-2026-10-26T00:00:00+08:00-bef162663d3b</span>
+      <span>run_id: radar-daily-2026-10-26T00:00:00+08:00-57f911368e6b</span>
       <span>as_of: 2026-10-26</span>
       <span>window: 2026-10-25T00:00:00+08:00 → 2026-10-26T00:00:00+08:00</span>
       <span>tz: Asia/Shanghai</span>
-      <span>generated: 2026-10-26T16:04:15.496434+00:00</span>
+      <span>generated: 2026-10-26T12:00:00+00:00</span>
     </div>
   </header>
   <section class='panel'><h2>预算水位 / budget ledger</h2><div style='overflow-x:auto;'><table class='btable' style='min-width:520px;'><thead><tr><th></th><th>requests</th><th>input_tokens</th><th>output_tokens</th><th>cache_read_tokens</th><th>cache_write_tokens</th><th>cost_usd</th></tr></thead><tbody><tr><th>used</th><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td></tr><tr><th>cap</th><td>500.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>1.0</td></tr><tr><th>remaining</th><td>500.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>1.0</td></tr></tbody></table></div><ul class='kv'><li><span class='k'>period</span> daily</li><li><span class='k'>soft_pct</span> 80.0</li><li><span class='k'>soft_exceeded</span> no</li><li><span class='k'>hard_exceeded</span> no</li><li><span class='k'>open_reservations</span> 0</li></ul></section>
-  <section class='panel' style='padding:12px 14px;'><span class='muted'>窗口内唯一实体 / unique entities this window: </span><strong>4</strong><span class='muted'>（三桶计数互不叠加；历史补录为事件行）</span><p class='meta' style='margin:8px 0 0;'>这是首次入库基线（baseline inventory）：下列实体为<strong>新入库</strong>，不代表其为窗口内新成立；其早于窗口的事件另列于「历史补录」，与新发现是同一批实体，<strong>不计入成交总数</strong>。</p></section>
+  <section class='panel' style='padding:12px 14px;'><span class='muted'>窗口内唯一实体 / unique entities this window: </span><strong>5</strong><span class='muted'>（三桶计数互不叠加；历史补录为事件行）</span><p class='meta' style='margin:8px 0 0;'>这是首次入库基线（baseline inventory）：下列实体为<strong>新入库</strong>，不代表其为窗口内新成立；其早于窗口的事件另列于「历史补录」，与新发现是同一批实体，<strong>不计入成交总数</strong>。</p></section>
 
     <section class="bucket">
-      <h2>新入库 / new to store <span class="count">4</span></h2>
+      <h2>新入库 / new to store <span class="count">5</span></h2>
       <div class="grid new">
     <article class="card">
       <header class="card-head">
@@ -65,7 +74,9 @@
       <a class='src' href='https://arxiv.org/abs/2610.01234' rel='noopener nofollow'>https://arxiv.org/abs/2610.01234</a>
       <p class="reason">new_entity</p>
 
+
       <ul class='ev'><li><span class="chip confirmed">confirmed</span> arxiv listing observed <span class='muted'>2026-10-26 · group:arxiv</span><br><a href='https://arxiv.org/abs/2610.01234' rel='noopener nofollow'>https://arxiv.org/abs/2610.01234</a></li></ul>
+
     </article>
     <article class="card">
       <header class="card-head">
@@ -80,7 +91,9 @@
       <a class='src' href='https://github.com/sample-org/sample-agent-runtime' rel='noopener nofollow'>https://github.com/sample-org/sample-agent-runtime</a>
       <p class="reason">new_entity</p>
 
+
       <ul class='ev'><li><span class="chip confirmed">confirmed</span> github search result observed <span class='muted'>2026-10-26 · group:github</span><br><a href='https://github.com/sample-org/sample-agent-runtime' rel='noopener nofollow'>https://github.com/sample-org/sample-agent-runtime</a></li></ul>
+
     </article>
     <article class="card">
       <header class="card-head">
@@ -95,7 +108,9 @@
       <a class='src' href='https://arxiv.org/abs/2607.09999' rel='noopener nofollow'>https://arxiv.org/abs/2607.09999</a>
       <p class="reason">new_entity</p>
 
+
       <ul class='ev'><li><span class="chip confirmed">confirmed</span> arxiv listing observed (historical) <span class='muted'>2026-10-26 · group:arxiv</span><br><a href='https://arxiv.org/abs/2607.09999' rel='noopener nofollow'>https://arxiv.org/abs/2607.09999</a></li></ul>
+
     </article>
     <article class="card">
       <header class="card-head">
@@ -110,7 +125,26 @@
       <a class='src' href='https://doi.example.org/10.1234/sample-dataset' rel='noopener nofollow'>https://doi.example.org/10.1234/sample-dataset</a>
       <p class="reason">new_entity</p>
 
+
       <ul class='ev'><li><span class="chip confirmed">confirmed</span> dataset record observed <span class='muted'>2026-10-26 · group:fixture</span><br><a href='https://doi.example.org/10.1234/sample-dataset' rel='noopener nofollow'>https://doi.example.org/10.1234/sample-dataset</a></li></ul>
+
+    </article>
+    <article class="card">
+      <header class="card-head">
+        <h3>示例公司｜对账工坊（虚构）</h3>
+        <div class="badges">
+          <span class="badge bucket">新入库 / new to store</span>
+          <span class="badge type">company</span>
+
+        </div>
+      </header>
+      <p class="meta">行业 / sector: <strong>FinTech</strong> <span class="badge tag">simulated</span><span class="badge tag">workflow</span></p>
+      <a class='src' href='https://reconcile.example/updates' rel='noopener nofollow'>https://reconcile.example/updates</a>
+      <p class="reason">new_entity</p>
+      <p class='company-readout'>公司披露其面向连锁零售财务团队提供自动对账工具；收费模式未披露。优先核实新产品已有多少真实试点，其中多少转为付费。</p><details class='company-profile'><summary>五维研判 · 来源披露 1/5 · 待核验判断 0/5 · 未配置研判服务</summary><ul class='ev'><li><strong>业务方向</strong> <span class='chip'>来源披露</span> 公司披露其面向连锁零售财务团队提供自动对账工具；收费模式未披露。 <a href='https://reconcile.example/updates' rel='noopener nofollow'>来源 1 ↗</a></li><li><strong>客户体量</strong> <span class='chip'>待核实</span> 优先核实付费客户数量与规模、试点转正或复购。 </li><li><strong>创始人能力</strong> <span class='chip'>待核实</span> 优先核实与当前赛道相关的产品落地或商业化交付记录。 </li><li><strong>人员素质</strong> <span class='chip'>待核实</span> 优先核实研发、产品及交付等关键职能覆盖与团队交付记录。 </li><li><strong>资金实力</strong> <span class='chip'>待核实</span> 优先核实有出处的融资状态、现金储备或可运营周期。 </li></ul></details>
+      <ul class='ev small'><li>launch · 2026-10-25</li></ul>
+      <ul class='ev'><li><span class="chip confirmed">confirmed</span> 公司披露其面向连锁零售财务团队提供自动对账工具；收费模式未披露。 <span class='muted'>2026-10-26 · group:fixture:issuer</span><br><a href='https://reconcile.example/updates' rel='noopener nofollow'>https://reconcile.example/updates</a></li></ul>
+
     </article></div>
     </section>
 
@@ -123,8 +157,9 @@
       <h2>历史信号补录 / historical signal backfills <span class="count">4</span></h2>
       <ul class='ev'><li><strong>Sample: On Small Language Model Agents for Scientific Literature Screening</strong> <span class="chip">observation</span> <span class="muted">· 2026-10-24T12:00:00+00:00 · arxiv · paper:arxiv:2610.01234</span></li><li><strong>sample-org/sample-agent-runtime</strong> <span class="chip">observation</span> <span class="muted">· 2026-09-15T03:00:00+00:00 · github_search · software:github:sample-org/sample-agent-runtime</span></li><li><strong>Sample historical backfill: Old paper on protein folding baselines</strong> <span class="chip">observation</span> <span class="muted">· 2026-07-30T00:00:00+00:00 · arxiv · paper:arxiv:2607.09999</span></li><li><strong>Sample dataset: multilingual short-text alignment (non-commercial)</strong> <span class="chip">observation</span> <span class="muted">· 2026-10-20T00:00:00+00:00 · fixture · dataset:doi:10.1234/sample-dataset</span></li></ul>
     </section>
+
   <section class='panel'><h2>待审 / 不确定性队列</h2><ul class='queue'><li><strong>Show HN: Sample demo of a tiny fintech receipt reconciler</strong> — no confirmed identifier anchor (doi/arxiv/github/domain) <span class="muted">· hackernews|42420001</span></li><li><strong>Show HN: Sample acquired project (counter-evidence sample)</strong> — no confirmed identifier anchor (doi/arxiv/github/domain) <span class="muted">· hackernews|42410002</span></li></ul></section>
-  <section class='panel'><h2>研究 / 探索队列 (handoff)</h2><ul class='queue'><li><strong>llm.openai_compatible</strong> <span class="muted">[llm]</span> — llm_provider is &#x27;none&#x27; <span class="muted">· needs: RADAR_LLM_API_KEY, RADAR_LLM_BASE_URL, RADAR_LLM_MODEL</span></li><li><strong>sample-org/sample-agent-runtime</strong> <span class="muted">[track_selection]</span> — ambiguous_track</li><li><strong>Show HN: Sample demo of a tiny fintech receipt reconciler</strong> <span class="muted">[track_selection]</span> — ambiguous_track</li><li><strong>Show HN: Sample acquired project (counter-evidence sample)</strong> <span class="muted">[track_selection]</span> — ambiguous_track</li></ul></section>
+  <section class='panel'><h2>研究 / 探索队列 (handoff)</h2><ul class='queue'><li><strong>llm.openai_compatible</strong> <span class="muted">[llm]</span> — llm_provider is &#x27;none&#x27; <span class="muted">· needs: RADAR_LLM_API_KEY, RADAR_LLM_BASE_URL, RADAR_LLM_MODEL</span></li><li><strong>sample-org/sample-agent-runtime</strong> <span class="muted">[track_selection]</span> — ambiguous_track</li><li><strong>示例公司｜对账工坊（虚构）</strong> <span class="muted">[company_review]</span> — 优先核实：新产品已有多少真实试点，其中多少转为付费</li></ul></section>
 
     <section class="panel">
       <h2>来源与服务状态 / source &amp; provider status</h2>

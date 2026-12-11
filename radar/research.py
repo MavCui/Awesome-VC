@@ -22,7 +22,7 @@ import re
 from pathlib import Path
 from typing import Any, Optional
 
-from . import providers as _providers
+from . import company, providers as _providers
 
 try:  # pragma: no cover
     from .security import public_record  # type: ignore
@@ -58,6 +58,8 @@ def _entity_key(obs: dict) -> str:
     source + native_id. We do NOT fuzzy-merge by title (avoid wrong merges).
     """
     ident = obs.get("identifiers") or {}
+    if obs.get("entity_id"):
+        return obs["entity_id"]
     for k in ("doi", "arxiv", "github", "cik", "domain"):
         v = ident.get(k)
         if v:
@@ -103,6 +105,8 @@ def _l0_inventory(obs_group: list) -> dict:
             urls.add(url)
         ev = o.get("evidence") or []
         for e in ev:
+            if e.get("url") and e.get("status") == "confirmed":
+                urls.add(e["url"])
             ig = e.get("independence_group", "unknown")
             groups.setdefault(ig, set()).add(e.get("url"))
     independence = [[u for u in urls] for urls in groups.values()]
@@ -182,6 +186,8 @@ def _l1_schema_validate(l1: dict, track: str, l0: dict) -> list:
     for k in ("counterevidence", "next_steps", "missing_reasons", "evidence"):
         if k not in l1:
             errors.append(f"missing required field: {k}")
+        elif not isinstance(l1[k], list):
+            errors.append(f"{k} must be an array")
 
     # 3. Per-track sections.
     sections = _COMMERCIAL_SECTIONS if track == "commercial" else _ACADEMIC_SECTIONS
@@ -199,6 +205,9 @@ def _l1_schema_validate(l1: dict, track: str, l0: dict) -> list:
                 errors.append(f"{sec} missing field: {req}")
         status = node.get("status")
         ev = node.get("evidence") or []
+        if not isinstance(ev, list) or any(not isinstance(e, dict) or not isinstance(e.get("url"), str) for e in ev):
+            errors.append(f"{sec}: evidence must be a list of URL objects")
+            continue
         if status == "confirmed":
             if not ev:
                 errors.append(
@@ -214,21 +223,53 @@ def _l1_schema_validate(l1: dict, track: str, l0: dict) -> list:
                             errors.append(
                                 f"{sec} confirmed cites url not in L0 evidence: {u}")
 
+    if track == "commercial":
+        dimensions = l1.get("company_dimensions")
+        if not isinstance(dimensions, dict) or set(dimensions) != set(company.DIMENSIONS):
+            errors.append("company_dimensions must contain exactly the five company dimensions")
+        else:
+            for key, node in dimensions.items():
+                if not isinstance(node, dict) or not {"summary", "status", "evidence"} <= set(node):
+                    errors.append(f"{key}: expected summary/status/evidence")
+                    continue
+                status = node["status"]
+                evidence = node["evidence"]
+                missing = node.get("missing_reasons", [])
+                if (not isinstance(evidence, list) or not isinstance(missing, list)
+                    or any(not isinstance(r, str) or not r.strip() for r in missing)):
+                    errors.append(f"{key}: invalid evidence or missing_reasons")
+                    continue
+                if status == "unknown":
+                    if not missing or node["summary"] is not None or evidence:
+                        errors.append(f"{key}: unknown requires a null summary, no evidence and a missing reason")
+                elif status == "confirmed":
+                    if not evidence or any(not isinstance(e, dict) or not isinstance(e.get("url"), str)
+                                           or e["url"] not in l0_urls for e in evidence):
+                        errors.append(f"{key}: conclusion requires exact L0 evidence URLs")
+                    if key in company.EXECUTION_SIGNALS:
+                        signal = node.get("signal_kind")
+                        if (node["summary"] is not None or not isinstance(signal, str)
+                            or signal not in company.EXECUTION_SIGNALS[key]):
+                            errors.append(f"{key}: requires an approved execution signal and no personal narrative")
+                    elif not isinstance(node["summary"], str) or not node["summary"].strip():
+                        errors.append(f"{key}: evidence-based summary required")
+                else:
+                    errors.append(f"{key}: must be confirmed or unknown")
+
     # 4. counterevidence: confirmed requires URL in L0.
-    for ce in l1.get("counterevidence") or []:
+    for ce in l1["counterevidence"] if isinstance(l1.get("counterevidence"), list) else []:
         if isinstance(ce, dict) and ce.get("status") == "confirmed":
             u = ce.get("url")
             if not u:
                 errors.append("confirmed counterevidence without source url")
-            elif u not in l0_urls:
-                errors.append(f"confirmed counterevidence cites url not in L0: {u}")
+            elif not isinstance(u, str) or u not in l0_urls:
+                errors.append("confirmed counterevidence cites a URL not in L0")
 
     # 5. evidence entries must be L0.
-    for ev in l1.get("evidence") or []:
-        if isinstance(ev, dict):
-            u = ev.get("url")
-            if u and u not in l0_urls:
-                errors.append(f"evidence url not in L0 inventory: {u}")
+    for ev in l1["evidence"] if isinstance(l1.get("evidence"), list) else []:
+        u = ev.get("url") if isinstance(ev, dict) else None
+        if not isinstance(u, str) or u not in l0_urls:
+            errors.append("evidence URL missing or not in L0 inventory")
 
     return errors
 
@@ -243,7 +284,7 @@ def _l1_call(obs_group: list, track: str, config: dict, budget) -> tuple:
     system_file = "l1_commercial.md" if track == "commercial" else "l1_academic.md"
     sys_prompt = _load_prompt(system_file)
     user_prompt = _load_prompt("l0_inventory.md")
-    display = obs_group[0].get("title", "")
+    display = obs_group[0].get("entity_name") or obs_group[0].get("title", "")
 
     # --- Bounded web search for independent evidence / counterevidence -----
     research_cfg = config.get("research", {}) or {}
@@ -281,11 +322,13 @@ def _l1_call(obs_group: list, track: str, config: dict, budget) -> tuple:
         "display_name": display,
         "entity_type": obs_group[0].get("entity_type"),
         "primary_industry": obs_group[0].get("primary_industry"),
+        "business_stage": obs_group[0].get("business_stage"),
         "observations": [
             {"source": o.get("source"), "title": o.get("title"),
              "url": o.get("url"), "source_published": o.get("source_published"),
              "source_updated": o.get("source_updated"),
-             "payload_summary": (o.get("payload") or {}).get("summary")}
+             "payload_summary": (o.get("payload") or {}).get("summary"),
+             "source_evidence": o.get("evidence") or []}
             for o in obs_group
         ],
         "search_leads": snippets,
@@ -295,10 +338,12 @@ def _l1_call(obs_group: list, track: str, config: dict, budget) -> tuple:
     }
     messages = [
         {"role": "system", "content": sys_prompt},
-        {"role": "user", "content": user_prompt + "\n\n" + json.dumps(payload, ensure_ascii=False)},
+        {"role": "user", "content": (user_prompt + "\n\n" if track != "commercial" else "")
+                                    + json.dumps(public_record(payload), ensure_ascii=False)},
     ]
     try:
-        out = _providers.chat(messages, config, budget, stage="L1", max_output_tokens=1200)
+        cap = int(research_cfg.get("max_output_tokens", 2200 if track == "commercial" else 1200))
+        out = _providers.chat(messages, config, budget, stage="L1", max_output_tokens=cap)
     except _providers.ProviderNotConfigured as e:
         return None, {"provider": e.provider, "reason": e.reason, "handoff": e.handoff}, search_err
     except (PriceNotConfigured, BudgetExceeded, BudgetSoftHold) as e:
@@ -310,16 +355,18 @@ def _l1_call(obs_group: list, track: str, config: dict, budget) -> tuple:
     parsed = None
     parse_err = None
     try:
-        s = content.strip()
+        s = content.strip() if isinstance(content, str) else ""
         if s.startswith("```"):
             s = s.split("```", 2)[1] if s.count("```") >= 2 else s.strip("`")
             if s.startswith("json"):
                 s = s[4:]
         parsed = json.loads(s)
-    except Exception as e:
+    except (TypeError, ValueError) as e:
         parse_err = f"llm did not return JSON: {e}"
-        parsed = {"raw_llm_output": content[:2000]}
-    l1 = {"rubric_track": track, **parsed,
+    if parse_err or not isinstance(parsed, dict):
+        return None, search_handoff, {"source": "llm", "reason": "parse_failed",
+                                       "message": parse_err or "LLM response must be a JSON object"}
+    l1 = {**parsed,
           "search_leads_used": len(snippets),
           "usage_unknown": out.get("usage_unknown", False),
           "tentative": True,
@@ -329,10 +376,6 @@ def _l1_call(obs_group: list, track: str, config: dict, budget) -> tuple:
                   "is necessary but not sufficient proof."}
     # Runtime schema validation: reject fake DD.
     val_errors = _l1_schema_validate(l1, track, l0)
-    if parse_err:
-        l1["schema_validation"] = {"status": "parse_failed", "errors": [parse_err]}
-        return None, search_handoff, {"source": "llm", "reason": "parse_failed",
-                                       "message": parse_err}
     if val_errors:
         l1["schema_validation"] = {"status": "failed", "errors": val_errors}
         return None, search_handoff, {"source": "llm", "reason": "validation_failed",
@@ -375,6 +418,10 @@ def enrich(observations: list, config: dict, budget) -> dict:
         l0 = _l0_inventory(obs_group)
         track = track_overrides.get(key) or _detect_track(obs_group)
         l1 = None
+        name = obs_group[0].get("entity_name") or obs_group[0].get("title")
+        provider_state = "not_configured" if not llm_st["configured"] else "provider_error"
+        if llm_st["configured"] and config.get("mode") == "offline":
+            provider_state = "offline"
         if track == "ambiguous":
             # Do NOT force a rubric; ask a human to pick commercial vs academic.
             handoffs.append({
@@ -387,15 +434,17 @@ def enrich(observations: list, config: dict, budget) -> dict:
                                "set research.track_overrides." + key + "='commercial' or 'academic' to run L1.",
                 },
             })
-        elif llm_st["configured"]:
+        elif llm_st["configured"] and config.get("mode") != "offline":
             l1, h, err = _l1_call(obs_group, track, config, budget)
             if h:
                 handoffs.append(h)
             if err:
-                errors.append(err)
+                errors.append({**err, "entity_id": key})
+        if l1 is not None:
+            provider_state = "complete"
         result = {
             "entity_key": key,
-            "display_name": obs_group[0].get("title"),
+            "display_name": name,
             "entity_type": obs_group[0].get("entity_type"),
             "stage": "L0" if l1 is None else "L1",
             "track": track,
@@ -406,6 +455,15 @@ def enrich(observations: list, config: dict, budget) -> dict:
             "next_steps": l0.get("missing_reasons", []),
             "contact_public": [],  # never inferred; public_record redacts before export
         }
+        if track == "commercial" or result["entity_type"] == "company":
+            profile = company.build_profile(obs_group, l1 if track == "commercial" else None,
+                                            provider_state if track == "commercial" else "insufficient_evidence",
+                                            focus_event=obs_group[0].get("_focus_event"))
+            result["company_profile"] = profile
+            if gap := profile["priority_gap_dimension"]:
+                handoffs.append({"provider": "company_review", "reason": "evidence_gaps",
+                                 "entity_id": key, "title": name,
+                                 "note": "优先核实：" + profile["dimensions"][gap]["verify"]})
         results.append(public_record(result))
 
     return {"results": results, "handoffs": handoffs, "errors": errors}

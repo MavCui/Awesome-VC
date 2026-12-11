@@ -1,58 +1,41 @@
 #!/usr/bin/env python3
-"""Generate the checked-in sanitized SAMPLE report from the offline fixture.
+"""Regenerate the checked-in, simulated example with the real offline runner."""
+from __future__ import annotations
 
-This writes examples/fixture_offline.json (simulated observations) and
-examples/sample_report.{json,html} (the scrubbed public report). All data is
-SIMULATED SANITIZED SAMPLE data — not live crawled data, not real contacts.
-Run from repo root:  python3 examples/generate_sample.py
-"""
 import json
-import os
 import sys
-import tempfile
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
-from tests import _fakes
 from radar import runner
+from radar.security import public_record
+
+AS_OF = "2026-10-26"
+SAMPLE_TIME = "2026-10-26T12:00:00+00:00"
 
 
 def main():
-    collab = _fakes.build_collab()
-    here = os.path.dirname(os.path.abspath(__file__))
-    # store/output must live OUTSIDE the repo (private state); use a temp dir.
-    private = tempfile.mkdtemp(prefix="radar-sample-")
-    res = runner.execute(
-        "daily", "2026-10-26",
-        collab=collab,
-        store_path=os.path.join(private, "sample.sqlite3"),
-        out_dir=os.path.join(private, "out"),
-        now="2026-10-26T12:00:00+00:00",
+    examples = ROOT / "examples"
+    with (
+        TemporaryDirectory(prefix="radar-sample-") as tmp,
+        patch("radar.models.utcnow_iso", return_value=SAMPLE_TIME),
+        patch("radar.sources._now_utc_iso", return_value=SAMPLE_TIME),
+    ):
+        result = runner.execute("daily", AS_OF, store_path=str(Path(tmp) / "sample.sqlite3"),
+                                out_dir=str(Path(tmp) / "out"), now=SAMPLE_TIME)
+        for ext in ("json", "html"):
+            (examples / f"sample_report.{ext}").write_bytes(Path(result[ext]).read_bytes())
+
+    fixture = json.loads((ROOT / "radar/tests/fixtures/fixture_observations.json").read_text(encoding="utf-8"))
+    fixture["note"] = "SIMULATED SANITIZED SAMPLE — not live data."
+    (examples / "fixture_offline.json").write_text(
+        json.dumps(public_record(fixture), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    # copy artifacts into examples/ with stable names
-    report_dir = here
-    sample_json = os.path.join(report_dir, "sample_report.json")
-    sample_html = os.path.join(report_dir, "sample_report.html")
-    with open(res["json"], encoding="utf-8") as f:
-        data = json.load(f)
-    data["meta"]["simulated_sample"] = True
-    with open(sample_json, "w", encoding="utf-8") as f:
-        f.write(json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True) + "\n")
-    from radar import report as rpt
-    with open(sample_html, "w", encoding="utf-8") as f:
-        f.write(rpt.render_html(data))
-    # dump the fixture observations too (scrubbed: no contacts in git)
-    col = collab.sources.collect(_fakes.DEFAULT_CFG,
-                                _fakes.make_window("daily", "2026-10-26"), {},
-                                collab.budget.BudgetLedger(_fakes.DEFAULT_CFG))
-    scrubbed = _fakes.public_record(col["observations"])
-    fixture = {
-        "_label": "SIMULATED SANITIZED SAMPLE — offline fixture input, not live data; contacts redacted",
-        "observations": scrubbed,
-    }
-    with open(os.path.join(report_dir, "fixture_offline.json"), "w", encoding="utf-8") as f:
-        f.write(json.dumps(fixture, indent=2, ensure_ascii=False) + "\n")
-    print("wrote", sample_json, sample_html, os.path.join(report_dir, "fixture_offline.json"))
+    print("Rebuilt example HTML, JSON and fixture with the offline runner.")
 
 
 if __name__ == "__main__":
