@@ -15,7 +15,21 @@
     "evidence"
   ],
   "additionalProperties": true,
+  "if": {"properties": {"rubric_track": {"const": "commercial"}}},
+  "then": {"required": ["business_model", "license_compliance", "partnership_truth", "company_dimensions"]},
   "properties": {
+    "company_dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["market_direction", "customer_scale", "leadership_execution", "team_execution", "financial_strength"],
+      "properties": {
+        "market_direction": {"$ref": "#/definitions/assessment"},
+        "customer_scale": {"$ref": "#/definitions/assessment"},
+        "leadership_execution": {"$ref": "#/definitions/assessment"},
+        "team_execution": {"$ref": "#/definitions/assessment"},
+        "financial_strength": {"$ref": "#/definitions/assessment"}
+      }
+    },
     "rubric_track": {
       "type": "string",
       "enum": ["commercial", "academic"]

@@ -1,6 +1,6 @@
 ---
 name: vc-project-radar
-version: 0.2.0
+version: 0.3.1
 description: >-
   Deterministic daily/weekly early-stage project radar. Scans free/open public
   sources into a research-priority queue (new discoveries / major updates /
@@ -55,6 +55,9 @@ A public, contact-hidden report in two forms (single-page HTML + JSON), plus a
 durable private store outside the repo:
 
 - **three buckets**: new discoveries / major updates / historical backfills;
+- **company assessment**: every resolved company appearing in any bucket gets a
+  concise executive readout and five structured, evidence-aware dimensions in
+  HTML and JSON; historical rows reference the same entity profile.
 - **pending** uncertainty queue (ambiguous identity is never force-merged);
 - **handoff** research queue (bilingual China/global deep research);
 - **source/provider status** panel showing `not_configured` honestly;
@@ -73,10 +76,33 @@ durable private store outside the repo:
    failures do not abort the run.
 5. Bucket observations in the durable store (dedup by source_record_id and
    canonical event; repeat delivery is idempotent).
-6. Enrich only via configured providers; a missing provider is
-   `not_configured` + an agent handoff — never fabricated DD.
+6. Build five-dimension profiles from bucketed, canonically resolved companies;
+   enrich only via configured providers. A missing provider is `not_configured`
+   plus an evidence-gap handoff, not fabricated DD.
 7. Recursively redact contacts/secrets, then write escaped HTML + JSON.
 8. Persist a run checkpoint so `replay --run-id` re-renders offline.
+
+### 公司五维研判 / Company assessment
+
+对三桶中已确认主体的公司，每家至少覆盖五项。不要把五项写成五段同样的话：
+公司卡首句先讲一条**最能解释为何值得研究的事实或判断**，再说**最影响结论的一个缺口**；
+详情按五项展开，已有 L1 需求、商业模式、进展和合作真实性等条目作为证据，不重复堆叠。
+窗口内日期明确且有来源确认的融资优先核融资阶段；上线优先核真实试点和付费转化；
+新增客户或合作优先核合同与实际部署。只有历史事件、日期精度不够、或事件未经确认时，
+不把它当成本期摘要的主线。公司卡和待核查队列共享同一首要缺口。
+
+| 维度 | 核心判断 | 容易误判的地方 |
+|---|---|---|
+| 客户体量 | 已服务客户数、客户规模、从试点到付费及留存；消费业务区分活跃、注册和付费用户 | 合作 Logo、意向订单、下载量不等于付费客户 |
+| 业务方向 | 谁买、解决什么问题、如何交付及收费，有什么可验证的差异化 | 行业标签或公司自述不是市场验证 |
+| 创始人能力 | 与当前业务相关的技术落地、产品交付或商业化记录 | 不用头衔、学历、名企背景代替业绩；公开报告只放去标识化的执行信号 |
+| 资金实力 | 已披露融资及其状态、现金储备或可运营周期（有来源才写） | 融资公告不等于到账；融资额、收入、现金余额不能混用 |
+| 人员素质 | 团队关键职能是否覆盖，能否持续研发、交付和服务客户 | 人数、名校比例和个人属性不代表交付能力，不给个人打分 |
+
+- 同阶段比较：种子期可以看真实试点、里程碑与交付；已有规模的公司要看付费、复购和持续性。
+- L0 只使用已收录、能对应到该维度的结构化证据。L1 有配置且显式进入在线模式才运行；判断与来源事实分开，搜索摘要仅作线索。没有可靠证据时填「待核实」并给出要核实的具体问题，不填 0、不给质量分。
+- HTML 在公司卡呈现摘要并可展开；JSON 以主体 ID 保存结构化五维。覆盖度只表示证据覆盖，不表示好坏；资料互有出入时标明口径待核实。身份不明的公司候选先挂待审，论文、数据集和未确认商业主体的开源项目不套公司模板。
+- 历史补录引用同一档案，不重复计数；旧检查点回放保持历史原样。新版本重跑已消费过的窗口不等于历史报告回填。
 
 ### Optional external signal layer (last30days, attach-only)
 
@@ -364,6 +390,11 @@ See `examples/sample_report.html` for a sanitized simulated sample and
 - Repeat run_id is a no-op delivery (idempotent), rows do not grow.
 - Report contains no contact/private string and no absolute local path.
 - Missing provider surfaces as `not_configured`; unknown stays unknown.
+- Company profiles contain exactly five dimensions even with no provider;
+  missing data never becomes a score. An unverified search result cannot support
+  a public judgment, and raw team/leadership records stay out of exports.
+- A company is joined by the existing entity ID across cards, historical rows and
+  replay; a completed run does not call providers again.
 - With signals enabled: signal rows are attached to existing entities only, never
   added to buckets/pending; a paid-lane availability probe blocks the layer; a
   non-1.4 schema fails closed; a rerun does not duplicate signal rows.

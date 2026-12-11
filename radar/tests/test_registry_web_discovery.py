@@ -14,7 +14,8 @@ from radar.tests._util import make_budget, make_test_config
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-RADAR_SKILL = REPO_ROOT / "skills" / "vc-project-radar" / "SKILL.md"
+RADAR_SKILL = (REPO_ROOT / "SKILL.md" if (REPO_ROOT / "SKILL.md").is_file()
+               else REPO_ROOT / "skills" / "vc-project-radar" / "SKILL.md")
 
 
 # 64 canonical URLs, transcribed independently from the user-canonical list.

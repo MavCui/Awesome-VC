@@ -63,7 +63,8 @@ def test_real_run_is_idempotent(tmp_path):
     assert r1["run_id"] == r2["run_id"]
     assert r1["redelivered"] is False
     assert r2["redelivered"] is True
-    assert sum(r2["counts"].values()) == 0  # already delivered -> no-op
+    assert r2["counts"] == r1["counts"]  # same saved report, no new ingest
+    assert r2["content_sha256"] == r1["content_sha256"]
 
 
 def test_replay_rerenders_real_checkpoint(tmp_path):
