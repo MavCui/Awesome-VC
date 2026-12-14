@@ -1,4 +1,4 @@
-<img src="assets/cover.png" alt="Awesome VC — early-stage project radar" width="100%" />
+<img src="assets/awesome-vc-cover.jpg" alt="Awesome VC — early-stage project radar" width="100%" />
 
 # Awesome VC
 
@@ -29,6 +29,8 @@ python3 -m radar daily --as-of 2026-10-26
 1. **发现和核对主体。** 运行器按固定窗口采集数据，用已确认标识符去重。同名或身份不明的候选进入待审队列，不强行合并。
 2. **区分变化类型。** 报告分为新发现、重大更新、历史补录。新入库不等于事件本期发生，阅读时核对事件日期，而不是新闻刊发日期。
 3. **生成研判和核验问题。** 已确认公司生成一份五维档案；历史补录复用同一主体档案。公开报告分列来源状态、待研究事项及预算。论文、数据集和未经确认的开源项目不套公司模板。
+
+![项目雷达主流程：公开线索 → 主体核对 → 五维研判 → 待核实问题](assets/radar-workflow.jpg)
 
 [架构示意](docs/architecture.svg) 展示目标架构，不代表图中所有来源和集成都已运行。
 
