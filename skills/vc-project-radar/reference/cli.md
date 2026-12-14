@@ -25,6 +25,23 @@ symlinked into a host skills directory, prefer the root-resolving wrapper
 - `signal` also accepts `--days N` (default 7) and builds a half-open
   `[as-of-Nd, as-of)` window; unknown `--entity-id` exits non-zero.
 
+## Company profiles (HTML + JSON)
+
+`company_profiles` is keyed by the store's canonical entity ID. Each recognized
+company appearing in the three buckets has five dimensions, even if the L1
+provider is not configured. `covered_dimensions` counts source disclosures and
+model-assisted judgments together for legacy clients; use `source_observed_dimensions`
+and `tentative_dimensions` for separate counts. Neither is a quality score.
+`focus_event` records a supported in-window event when one is available;
+`lead_dimension` and `priority_gap_dimension` explain the headline selection.
+`source_observed` is a source statement, `tentative` is
+model-assisted and needs verification, `source_conflict` requires reconciliation,
+and `unknown` is not a negative signal. No company score is emitted. Paper,
+dataset and ambiguous unanchored records are not forced into a company profile.
+Replay shows what the checkpoint actually contains; a pre-upgrade snapshot has
+no profile data. Configure L1 explicitly in live mode; `research.max_output_tokens`
+optionally overrides its per-entity output reservation.
+
 ## Signals config (`signals.last30days`)
 
 | key | meaning |
@@ -48,6 +65,7 @@ table participates in entity bucketing or `pending_review`.
 
 - Private store + reports live outside the repo (default `~/.local/share/awesome-vc/`);
   paths inside the repo are rejected.
-- Run id = `mode + window + fingerprint(enabled sources, research providers)`, so a
-  newly enabled source yields a new run id and is not falsely suppressed.
+- Run id includes the window, offline/live mode, enabled sources, research providers,
+  signal configuration and company rubric version. Completed runs with the same ID
+  reuse their saved report instead of calling providers again.
 - Public reports are escaped HTML+JSON; contacts/secrets/absolute paths redacted.

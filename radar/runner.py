@@ -24,7 +24,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
-from . import report as _report
+from . import company as _company, report as _report
 
 
 def _expand(p: str) -> str:
@@ -74,6 +74,8 @@ def _config_fingerprint(cfg: dict) -> str:
     research = cfg.get("research") or {}
     sig = ((cfg.get("signals") or {}).get("last30days") or {})
     fp = {
+        "mode": cfg.get("mode", "offline"),
+        "company_rubric": _company.RUBRIC_VERSION,
         "sources": enabled,
         "search_provider": research.get("search_provider"),
         "llm_provider": research.get("llm_provider"),
@@ -132,6 +134,20 @@ def _collect_signals(c, cfg: dict, store, buckets: dict, window: dict,
                 "coverage": {"configured": False, "status": "error"}}
 
 
+def _write_report(c, bundle: dict, repo: str, out_root: str, rid: str) -> dict:
+    c.security.ensure_private_path(out_root, repo=repo)
+    os.makedirs(out_root, exist_ok=True)
+    json_path = os.path.join(out_root, rid + ".json")
+    html_path = os.path.join(out_root, rid + ".html")
+    json_str = _report.render_json(bundle)
+    with open(json_path, "w", encoding="utf-8") as f:
+        f.write(json_str)
+    with open(html_path, "w", encoding="utf-8") as f:
+        f.write(_report.render_html(bundle))
+    return {"out_dir": out_root, "json": json_path, "html": html_path,
+            "content_sha256": hashlib.sha256(json_str.encode("utf-8")).hexdigest()}
+
+
 def execute(
     mode: str,
     as_of: str,
@@ -171,6 +187,16 @@ def execute(
     rid = run_id or _make_run_id(mode, window, _config_fingerprint(cfg))
     existing = store.load_checkpoint(rid)
     redelivered = bool(existing and existing.get("deliver_status") == "delivered")
+    prior = (existing or {}).get("bundle")
+    if redelivered and isinstance(prior, dict) and "company_profiles" in prior:
+        # A completed snapshot is a no-op: don't erase its profiles or re-spend budget.
+        out_root = _expand(cfg["output"].get("dir", "~/.local/share/awesome-vc/out"))
+        paths = _write_report(c, prior, repo, out_root, rid)
+        return {"run_id": rid, "mode": mode, "as_of": as_of, "window": window,
+                "baseline": (prior.get("meta") or {}).get("baseline", False),
+                "counts": existing["bucket_counts"], "signals": existing["signal_counts"],
+                "pending": len(prior.get("pending") or []), "handoffs": len(prior.get("handoffs") or []),
+                "errors": len(prior.get("errors") or []), "redelivered": True, **paths}
 
     # ---- collect (B) -------------------------------------------------------
     collect = c.sources.collect(cfg, window, cursors, budget) or {}
@@ -235,8 +261,33 @@ def execute(
             signal_groups = {}
 
     # ---- enrich / research queue (B) --------------------------------------
-    enrich = c.research.enrich(observations, cfg, budget) or {}
+    # Resolve eligible observations via the same identity used for the report.
+    # Backfill rows share a profile; ambiguous candidates do not reach L1.
+    profile_entities = {}
+    research_observations = []
+    if hasattr(store, "research_observations"):
+        for row in (buckets["new_discoveries"] + buckets["major_updates"] + buckets["historical_backfills"]):
+            eid = row.get("entity_id")
+            if not eid or eid in profile_entities:
+                continue
+            ent = row if row.get("entity_type") else store.get_entity(eid)
+            if not ent:
+                continue
+            profile_entities[eid] = ent
+            eligible = store.research_observations(eid, window["end"])
+            focus = _company.window_focus(ent, window)
+            research_observations.extend({**obs, "_focus_event": focus} for obs in eligible)
+    else:
+        research_observations = observations
+    enrich = c.research.enrich(research_observations, cfg, budget) or {}
+    profiles = {r["entity_key"]: r["company_profile"] for r in (enrich.get("results") or [])
+                if r.get("company_profile") and r.get("entity_key")}
     handoffs = enrich.get("handoffs") or []
+    for eid, ent in profile_entities.items():
+        if eid not in profiles and ent.get("entity_type") == "company":
+            profiles[eid] = _company.build_profile([], None, "insufficient_evidence")
+            handoffs.append({"provider": "company_review", "reason": "evidence_gaps", "entity_id": eid,
+                             "title": ent.get("name"), "note": "先核实业务方向及客户体量的公开原文。"})
     enrich_errors = enrich.get("errors") or []
 
     budget_summary = budget.summary() or {}
@@ -272,6 +323,7 @@ def execute(
             "mode": cfg.get("mode", "offline"),
             "as_of": as_of,
             "baseline": baseline,
+            "simulated_sample": cfg.get("mode", "offline") == "offline",
             "generated_at": now or _utcnow(),
             "period": period,
         },
@@ -285,6 +337,7 @@ def execute(
         "signal_summary": signal_summary_out,
         "signal_attach": signal_attach_out,
         "signals_by_entity": signal_groups_out,
+        "company_profiles": profiles,
         "handoffs": handoffs,
         "errors": list(collect_errors) + list(enrich_errors) + list(signal_errors),
         "sources": sources_meta,
@@ -295,20 +348,18 @@ def execute(
         },
     }
 
+    # New team/leadership source rows are private. The profile publishes only
+    # controlled company-level indicators, even if the original row has a name.
+    for row in buckets["new_discoveries"] + buckets["major_updates"]:
+        if isinstance(row.get("evidence"), list):
+            row["evidence"] = [e for e in row["evidence"]
+                               if not isinstance(e.get("dimension"), str)
+                               or e["dimension"] not in _company.EXECUTION_SIGNALS]
     # scrub contacts / secrets / private identifiers recursively
     public = c.security.public_record(bundle)
-    json_str = _report.render_json(public)
-    content_sha = hashlib.sha256(json_str.encode("utf-8")).hexdigest()
-
     out_root = _expand(cfg["output"].get("dir", "~/.local/share/awesome-vc/out"))
-    c.security.ensure_private_path(out_root, repo=repo)
-    os.makedirs(out_root, exist_ok=True)
-    json_path = os.path.join(out_root, rid + ".json")
-    html_path = os.path.join(out_root, rid + ".html")
-    with open(json_path, "w", encoding="utf-8") as f:
-        f.write(json_str)
-    with open(html_path, "w", encoding="utf-8") as f:
-        f.write(_report.render_html(public))
+    paths = _write_report(c, public, repo, out_root, rid)
+    content_sha = paths["content_sha256"]
 
     # advance cursors only after outputs are durably written
     for src, cur in new_cursors.items():
@@ -353,11 +404,8 @@ def execute(
         "pending": len(pending),
         "handoffs": len(handoffs),
         "errors": len(collect_errors) + len(enrich_errors) + len(signal_errors),
-        "out_dir": out_root,
-        "json": json_path,
-        "html": html_path,
-        "content_sha256": content_sha,
         "redelivered": redelivered,
+        **paths,
     }
 
 

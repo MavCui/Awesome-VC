@@ -51,7 +51,7 @@
             "url": "https://arxiv.org/abs/2610.01234"
           }
         ],
-        "first_seen_at": "2026-10-26T16:04:15+00:00",
+        "first_seen_at": "2026-10-26T12:00:00+00:00",
         "name": "Sample: On Small Language Model Agents for Scientific Literature Screening",
         "pending_review": [],
         "primary_industry": "AI4S",
@@ -75,7 +75,7 @@
             "url": "https://github.com/sample-org/sample-agent-runtime"
           }
         ],
-        "first_seen_at": "2026-10-26T16:04:15+00:00",
+        "first_seen_at": "2026-10-26T12:00:00+00:00",
         "name": "sample-org/sample-agent-runtime",
         "pending_review": [],
         "primary_industry": "AI/Agent",
@@ -99,7 +99,7 @@
             "url": "https://arxiv.org/abs/2607.09999"
           }
         ],
-        "first_seen_at": "2026-10-26T16:04:15+00:00",
+        "first_seen_at": "2026-10-26T12:00:00+00:00",
         "name": "Sample historical backfill: Old paper on protein folding baselines",
         "pending_review": [],
         "primary_industry": "AI4S",
@@ -122,13 +122,51 @@
             "url": "https://doi.example.org/10.1234/sample-dataset"
           }
         ],
-        "first_seen_at": "2026-10-26T16:04:15+00:00",
+        "first_seen_at": "2026-10-26T12:00:00+00:00",
         "name": "Sample dataset: multilingual short-text alignment (non-commercial)",
         "pending_review": [],
         "primary_industry": "AI4S",
         "tags": [
           "dataset",
           "academic"
+        ]
+      },
+      {
+        "bucket_reason": "new_entity",
+        "canonical_url": null,
+        "entity_id": "company:domain:reconcile.example",
+        "entity_type": "company",
+        "events": [
+          {
+            "amount": null,
+            "canonical_event_id": "evt_c4806b8f127b9837110c2501",
+            "currency": null,
+            "event_type": "launch",
+            "linked_observations": [
+              "fixture|sample-company-01"
+            ],
+            "occurred_at": "2026-10-25",
+            "occurred_precision": "day",
+            "status": "confirmed"
+          }
+        ],
+        "evidence": [
+          {
+            "claim": "公司披露其面向连锁零售财务团队提供自动对账工具；收费模式未披露。",
+            "dimension": "market_direction",
+            "independence_group": "fixture:issuer",
+            "retrieved_at": "2026-10-26T00:00:00Z",
+            "status": "confirmed",
+            "url": "https://reconcile.example/updates"
+          }
+        ],
+        "first_seen_at": "2026-10-26T12:00:00+00:00",
+        "name": "示例公司｜对账工坊（虚构）",
+        "pending_review": [],
+        "primary_industry": "FinTech",
+        "tags": [
+          "simulated",
+          "workflow"
         ]
       }
     ]
@@ -172,6 +210,62 @@
       "requests": 0.0
     }
   },
+  "company_profiles": {
+    "company:domain:reconcile.example": {
+      "covered_dimensions": 1,
+      "dimensions": {
+        "customer_scale": {
+          "evidence": [],
+          "label": "客户体量",
+          "status": "unknown",
+          "summary": null,
+          "verify": "新产品已有多少真实试点，其中多少转为付费"
+        },
+        "financial_strength": {
+          "evidence": [],
+          "label": "资金实力",
+          "status": "unknown",
+          "summary": null,
+          "verify": "有出处的融资状态、现金储备或可运营周期"
+        },
+        "leadership_execution": {
+          "evidence": [],
+          "label": "创始人能力",
+          "status": "unknown",
+          "summary": null,
+          "verify": "与当前赛道相关的产品落地或商业化交付记录"
+        },
+        "market_direction": {
+          "evidence": [
+            {
+              "independence_group": "fixture:issuer",
+              "retrieved_at": "2026-10-26T00:00:00Z",
+              "url": "https://reconcile.example/updates"
+            }
+          ],
+          "label": "业务方向",
+          "status": "source_observed",
+          "summary": "公司披露其面向连锁零售财务团队提供自动对账工具；收费模式未披露。",
+          "verify": "目标客户、产品解决的问题和收费方式"
+        },
+        "team_execution": {
+          "evidence": [],
+          "label": "人员素质",
+          "status": "unknown",
+          "summary": null,
+          "verify": "研发、产品及交付等关键职能覆盖与团队交付记录"
+        }
+      },
+      "focus_event": "launch",
+      "lead_dimension": "market_direction",
+      "priority_gap_dimension": "customer_scale",
+      "readout": "公司披露其面向连锁零售财务团队提供自动对账工具；收费模式未披露。优先核实新产品已有多少真实试点，其中多少转为付费。",
+      "research_status": "not_configured",
+      "rubric_version": "1.1",
+      "source_observed_dimensions": 1,
+      "tentative_dimensions": 0
+    }
+  },
   "errors": [],
   "handoffs": [
     {
@@ -189,39 +283,28 @@
     },
     {
       "handoff": {
-        "action": "entity is software/project with no explicit commercial/academic signal; set research.track_overrides.github:sample-org/sample-agent-runtime='commercial' or 'academic' to run L1.",
+        "action": "entity is software/project with no explicit commercial/academic signal; set research.track_overrides.software:github:sample-org/sample-agent-runtime='commercial' or 'academic' to run L1.",
         "display_name": "sample-org/sample-agent-runtime",
-        "entity_key": "github:sample-org/sample-agent-runtime"
+        "entity_key": "software:github:sample-org/sample-agent-runtime"
       },
       "provider": "track_selection",
       "reason": "ambiguous_track"
     },
     {
-      "handoff": {
-        "action": "entity is software/project with no explicit commercial/academic signal; set research.track_overrides.hackernews:42420001='commercial' or 'academic' to run L1.",
-        "display_name": "Show HN: Sample demo of a tiny fintech receipt reconciler",
-        "entity_key": "hackernews:42420001"
-      },
-      "provider": "track_selection",
-      "reason": "ambiguous_track"
-    },
-    {
-      "handoff": {
-        "action": "entity is software/project with no explicit commercial/academic signal; set research.track_overrides.hackernews:42410002='commercial' or 'academic' to run L1.",
-        "display_name": "Show HN: Sample acquired project (counter-evidence sample)",
-        "entity_key": "hackernews:42410002"
-      },
-      "provider": "track_selection",
-      "reason": "ambiguous_track"
+      "entity_id": "company:domain:reconcile.example",
+      "note": "优先核实：新产品已有多少真实试点，其中多少转为付费",
+      "provider": "company_review",
+      "reason": "evidence_gaps",
+      "title": "示例公司｜对账工坊（虚构）"
     }
   ],
   "meta": {
     "as_of": "2026-10-26",
     "baseline": true,
-    "generated_at": "2026-10-26T16:04:15.496434+00:00",
+    "generated_at": "2026-10-26T12:00:00+00:00",
     "mode": "offline",
     "period": "daily",
-    "run_id": "radar-daily-2026-10-26T00:00:00+08:00-bef162663d3b",
+    "run_id": "radar-daily-2026-10-26T00:00:00+08:00-57f911368e6b",
     "simulated_sample": true
   },
   "pending": [
@@ -246,22 +329,39 @@
     "llm_provider": "none",
     "search_provider": "none"
   },
+  "signal_attach": {},
+  "signal_coverage": {
+    "configured": false,
+    "status": "disabled"
+  },
+  "signal_pending": [],
+  "signal_runs": [],
+  "signal_summary": {
+    "clusters": 0,
+    "entities": 0,
+    "outcomes": {},
+    "pending": 0,
+    "runs": 0,
+    "signals": 0
+  },
+  "signals": [],
+  "signals_by_entity": {},
   "sources": [
     {
       "live_tested": true,
-      "note": "Atom XML, no auth. Adapter parses real 200 on 2026-10-26. Default_off; bounded live smoke available.",
+      "note": "Atom XML, no auth. Adapter parsed real 200 on 2026-10-26 (pre-transport). Post-2026-10-27 transport: blocked in this sandbox by DNS policy; not re-validated. Do not claim current live works.",
       "source": "arxiv",
       "status": "disabled"
     },
     {
       "live_tested": true,
-      "note": "Anonymous Search bucket 10 req/min. Adapter parses real 200 on 2026-10-26. stars cumulative not delta.",
+      "note": "Anonymous Search bucket 10 req/min. Adapter parsed real 200 on 2026-10-26 (pre-transport). Post-2026-10-27 transport: blocked in this sandbox by DNS policy; not re-validated. stars cumulative not delta.",
       "source": "github_search",
       "status": "disabled"
     },
     {
       "live_tested": true,
-      "note": "Algolia REST JSON no auth. Adapter parses real 200 on 2026-10-26. Discussion volume != product success.",
+      "note": "Algolia REST JSON no auth. Adapter parsed real 200 on 2026-10-26 (pre-transport). Post-2026-10-27 transport: blocked in this sandbox by DNS policy; not re-validated. Discussion volume != product success.",
       "source": "hackernews",
       "status": "disabled"
     },
@@ -285,9 +385,15 @@
     },
     {
       "live_tested": false,
-      "note": "sample_n=6",
+      "note": "sample_n=7",
       "source": "fixture",
       "status": "ok"
+    },
+    {
+      "live_tested": false,
+      "note": "External evidence layer invoked by the runner AFTER store.process. Not part of sources.collect; not part of the three buckets.",
+      "source": "last30days_signal",
+      "status": "disabled"
     }
   ],
   "window": {

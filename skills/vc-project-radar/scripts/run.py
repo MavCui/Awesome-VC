@@ -1,40 +1,40 @@
 #!/usr/bin/env python3
-"""Root-resolving entry point for the vc-project-radar skill.
-
-This lets a host that symlinks the skill directory into ~/.claude/skills (or
-similar) invoke the radar CLI without relying on the current working directory.
-It locates the repository root (the parent of the `skills/` tree), puts it on
-sys.path, and forwards all arguments to `python -m radar`.
-
-Usage:
-    python scripts/run.py daily --as-of 2026-10-26
-    python scripts/run.py check-config
-    python scripts/run.py registry
-"""
+"""Standalone root-resolving entry point for the packaged vc-project-radar skill."""
 from __future__ import annotations
 
 import os
 import sys
+from pathlib import Path
 
 
-def _repo_root() -> str:
-    # This file lives at <root>/skills/vc-project-radar/scripts/run.py
-    here = os.path.dirname(os.path.abspath(__file__))
-    return os.path.abspath(os.path.join(here, "..", "..", ".."))
+def _candidate_roots() -> list[Path]:
+    here = Path(__file__).resolve().parent
+    roots = [here.parent, here.parents[2] if len(here.parents) > 2 else here.parent]
+    env = os.environ.get("AWESOME_VC_ROOT")
+    if env:
+        roots.insert(0, Path(env).expanduser().resolve())
+    ordered: list[Path] = []
+    for root in roots:
+        root = root.resolve()
+        if root not in ordered:
+            ordered.append(root)
+    return ordered
 
 
 def main(argv=None) -> int:
-    root = _repo_root()
-    if not os.path.isdir(os.path.join(root, "radar")):
-        sys.stderr.write(
-            "vc-project-radar: could not locate the repository root containing "
-            "the `radar` package. Expected it above the skills/ directory.\n"
-        )
-        return 2
-    sys.path.insert(0, root)
-    from radar import cli  # noqa: E402  (path adjusted above)
-    return cli.main(argv if argv is not None else sys.argv[1:])
+    for root in _candidate_roots():
+        if (root / "radar").is_dir():
+            sys.path.insert(0, str(root))
+            from radar import cli
+
+            return cli.main(argv if argv is not None else sys.argv[1:])
+    sys.stderr.write(
+        "vc-project-radar: could not locate the packaged `radar` directory. "
+        "Keep SKILL.md, radar/, config/ and scripts/ together in the skill zip, "
+        "or set AWESOME_VC_ROOT.\n"
+    )
+    return 2
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

@@ -275,6 +275,34 @@ class RadarStore:
                     merged.append(ev)
         return merged
 
+    def research_observations(self, entity_id: str, end: str, limit: int = 20) -> list:
+        """Bounded evidence for an already resolved entity, as of the cutoff.
+
+        Use the store's identity, not a second name/anchor merge. Neither a
+        future publication nor a future version belongs in this snapshot.
+        """
+        cutoff = self._parse_dt(end)
+        rows = self.conn.execute(
+            "SELECT * FROM observations WHERE entity_id=?"
+            " AND (source_published_at IS NULL OR source_published_at < ?)"
+            " AND (source_updated_at IS NULL OR source_updated_at < ?)"
+            " AND (source_published_at IS NOT NULL OR source_updated_at IS NOT NULL)"
+            " ORDER BY COALESCE(source_updated_at, source_published_at) DESC, source_record_id LIMIT ?",
+            (entity_id, self._dt_utc_iso(cutoff), self._dt_utc_iso(cutoff), limit),
+        ).fetchall()
+        ent = self._get_entity(entity_id)
+        if not ent:
+            return []
+        return [{
+            "entity_id": entity_id, "source": r["source"], "native_id": r["native_id"],
+            "url": r["url"], "title": r["title"], "entity_type": ent["entity_type"],
+            "entity_name": ent["name"], "primary_industry": ent["primary_industry"],
+            "business_stage": ent["business_stage"],
+            "source_published": r["source_published_at"], "source_updated": r["source_updated_at"],
+            "observed_at": r["observed_at"], "identifiers": json.loads(ent["identifiers"]),
+            "evidence": json.loads(r["evidence"]), "payload": json.loads(r["payload"]),
+        } for r in rows]
+
     def _entity_summary(self, row: dict, bucket_reason: str, pending_review=None) -> dict:
         return {
             "entity_id": row["entity_id"],
@@ -307,9 +335,10 @@ class RadarStore:
 
         for raw in observations:
             obs = models.normalize_observation(raw)
-            # Future data exclusion: compare UTC datetimes, not raw strings.
+            # Either dated source field can disqualify a future observation.
             su = self._parse_dt(obs.get("source_updated"))
-            if su and w_end and su >= w_end:
+            sp = self._parse_dt(obs.get("source_published"))
+            if w_end and any(d is not None and d >= w_end for d in (su, sp)):
                 continue
             sr_id = self._source_record_id(obs)
             existing = self._get_observation(sr_id)
@@ -373,7 +402,6 @@ class RadarStore:
                     touched_entities[eid] = "new_event"
 
             # Source-published backfill (long-ago signal seen for the first time).
-            sp = self._parse_dt(obs.get("source_published"))
             if sp and w_start and sp < w_start and touched_entities.get(eid) == "new_entity":
                 backfills.append({
                     "kind": "observation",

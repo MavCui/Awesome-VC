@@ -16,8 +16,9 @@ def test_collect_fixture_offline_returns_observations():
     assert "errors" in out
     assert "sources" in out
     assert "cursors" in out
-    # Fixture has 6 records.
-    assert len(out["observations"]) == 6
+    # Fixture includes a simulated company profile.
+    assert len(out["observations"]) == 7
+    assert any(o["entity_type"] == "company" for o in out["observations"])
     # Fixture source marked ok.
     fixture_row = [s for s in out["sources"] if s["source"] == "fixture"][0]
     assert fixture_row["status"] == "ok"

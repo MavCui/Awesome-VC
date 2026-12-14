@@ -19,6 +19,8 @@ import html
 import json
 from typing import Any, Dict, Iterable, List
 
+from .company import DIMENSIONS, RESEARCH_STATUS
+
 
 # ---------------------------------------------------------------------------
 # small rendering helpers
@@ -168,8 +170,39 @@ def _signal_panel(coverage: Dict[str, Any], summary: Dict[str, Any],
     </section>"""
 
 
+def _company_block(profile: Dict[str, Any] | None) -> str:
+    if not isinstance(profile, dict) or not isinstance(profile.get("dimensions"), dict):
+        return ""
+    status_labels = {"source_observed": "来源披露", "tentative": "待核验判断",
+                     "unknown": "待核实", "source_conflict": "口径待核对"}
+    rows = []
+    for key, (label, check) in DIMENSIONS.items():
+        d = profile["dimensions"].get(key) or {}
+        status = d.get("status", "unknown")
+        summary = d.get("summary") or ("优先核实" + check + "。")
+        links = []
+        for ev in _as_list(d.get("evidence"))[:3]:
+            url = _safe_href(ev.get("url")) if isinstance(ev, dict) else ""
+            if url:
+                links.append(f"<a href='{url}' rel='noopener nofollow'>来源 {len(links) + 1} ↗</a>")
+        rows.append(f"<li><strong>{_esc(label)}</strong> "
+                    f"<span class='chip'>{_esc(status_labels.get(status, '待核实'))}</span> "
+                    f"{_esc(summary)} {' · '.join(links)}</li>")
+    if "source_observed_dimensions" in profile:
+        observed = _esc(profile["source_observed_dimensions"])
+        tentative = _esc(profile.get("tentative_dimensions", 0))
+        coverage = f"来源披露 {observed}/5 · 待核验判断 {tentative}/5"
+    else:
+        coverage = f"{_esc(profile.get('covered_dimensions', 0))}/5 有依据"
+    state = _esc(RESEARCH_STATUS.get(profile.get("research_status"), "研判状态未知"))
+    return (f"<p class='company-readout'>{_esc(profile.get('readout'))}</p>"
+            f"<details class='company-profile'><summary>五维研判 · {coverage} · {state}</summary>"
+            f"<ul class='ev'>{''.join(rows)}</ul></details>")
+
+
 def _entity_card(entity: Dict[str, Any], bucket_label: str,
-                 signal_clusters: List[Dict[str, Any]] | None = None) -> str:
+                 signal_clusters: List[Dict[str, Any]] | None = None,
+                 company_profile: Dict[str, Any] | None = None) -> str:
     name = _first(entity, "name", "title", "display_name", default="(unnamed)")
     etype = _first(entity, "entity_type", default="unknown")
     industry = _first(entity, "primary_industry", default="未标注")
@@ -241,6 +274,7 @@ def _entity_card(entity: Dict[str, Any], bucket_label: str,
       <p class="meta">行业 / sector: <strong>{_esc(industry)}</strong> {tags_html}</p>
       {link_html}
       {f'<p class="reason">{_esc(reason)}</p>' if reason else ''}
+      {_company_block(company_profile)}
       {events_html}
       {ev_html}
       {_signal_block(signal_clusters or [])}
@@ -248,13 +282,16 @@ def _entity_card(entity: Dict[str, Any], bucket_label: str,
 
 
 def _bucket_section(title: str, entities: List[Dict[str, Any]], kind: str,
-                    signals_by_entity: Dict[str, List[Dict[str, Any]]] | None = None) -> str:
+                    signals_by_entity: Dict[str, List[Dict[str, Any]]] | None = None,
+                    company_profiles: Dict[str, Any] | None = None) -> str:
     sig_map = signals_by_entity if isinstance(signals_by_entity, dict) else {}
+    profiles = company_profiles or {}
     if not entities:
         body = "<p class='empty'>无条目 / none in this window</p>"
     else:
         body = "".join(
-            _entity_card(e, title, sig_map.get(str(e.get("entity_id") or "")) or [])
+            _entity_card(e, title, sig_map.get(str(e.get("entity_id") or "")) or [],
+                         profiles.get(e.get("entity_id")))
             for e in entities
         )
     return f"""
@@ -281,11 +318,21 @@ def _backfill_row(item: Dict[str, Any]) -> str:
     )
 
 
-def _backfill_section(title: str, rows: List[Dict[str, Any]]) -> str:
+def _backfill_section(title: str, rows: List[Dict[str, Any]], profiles=None, displayed=None) -> str:
     if not rows:
         body = "<p class='empty'>无条目 / none in this window</p>"
     else:
-        body = "<ul class='ev'>" + "".join(_backfill_row(r) for r in rows) + "</ul>"
+        profiles = profiles or {}
+        shown = set(displayed or ())
+        lines = []
+        for r in rows:
+            line = _backfill_row(r)
+            eid = r.get("entity_id")
+            if eid in profiles and eid not in shown:
+                line = line.removesuffix("</li>") + _company_block(profiles[eid]) + "</li>"
+                shown.add(eid)
+            lines.append(line)
+        body = "<ul class='ev'>" + "".join(lines) + "</ul>"
     return f"""
     <section class="bucket">
       <h2>{_esc(title)} <span class="count">{len(rows)}</span></h2>
@@ -452,6 +499,9 @@ def render_html(bundle: Dict[str, Any]) -> str:
     table.btable thead th{background:#f1f4f9;}
     footer{margin-top:28px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;}
     a{color:var(--accent);word-break:break-all;}
+    .company-readout{margin:8px 0 4px;padding-left:9px;border-left:3px solid var(--accent);font-size:14px;}
+    .company-profile{margin:4px 0 10px;font-size:13px;} .company-profile summary{cursor:pointer;color:var(--accent);}
+    .company-profile li{margin:5px 0;}
     .sig{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;}
     .sig h4{font-size:12px;margin:0 0 4px;color:var(--muted);font-weight:600;}
     .sig ul.sig-list{list-style:none;margin:0;padding-left:0;font-size:12px;}
@@ -460,19 +510,19 @@ def render_html(bundle: Dict[str, Any]) -> str:
     .sig .muted{font-size:11px;}
     """.strip()
 
+    profiles = bundle.get("company_profiles") if isinstance(bundle.get("company_profiles"), dict) else {}
+    new = _as_list(buckets.get("new_discoveries"))
+    updates = _as_list(buckets.get("major_updates"))
+    entity_ids = {e["entity_id"] for e in new + updates if isinstance(e, dict) and e.get("entity_id")}
     cards = "\n".join([
-        _bucket_section("新入库 / new to store", _as_list(buckets.get("new_discoveries")), "new", sig_map),
-        _bucket_section("重大更新 / major updates", _as_list(buckets.get("major_updates")), "upd", sig_map),
-        _backfill_section("历史信号补录 / historical signal backfills", _as_list(buckets.get("historical_backfills"))),
+        _bucket_section("新入库 / new to store", new, "new", sig_map, profiles),
+        _bucket_section("重大更新 / major updates", updates, "upd", sig_map, profiles),
+        _backfill_section("历史信号补录 / historical signal backfills",
+                          _as_list(buckets.get("historical_backfills")), profiles, entity_ids),
     ])
     signal_panel = _signal_panel(sig_coverage, sig_summary, sig_runs)
 
-    # Unique-entity count across the entity-level buckets. Backfills are EVENT
-    # rows about the same entities, so they must not be summed into a deal count.
-    entity_ids = set()
-    for e in _as_list(buckets.get("new_discoveries")) + _as_list(buckets.get("major_updates")):
-        if isinstance(e, dict) and e.get("entity_id"):
-            entity_ids.add(e["entity_id"])
+    # Backfills are event rows; they are not included in the entity count.
     uniq = len(entity_ids)
     base_note = (
         "<p class='meta' style='margin:8px 0 0;'>这是首次入库基线（baseline inventory）："

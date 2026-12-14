@@ -144,6 +144,29 @@
       ],
       "primary_industry": "AI4S",
       "tags": ["dataset", "academic"]
+    },
+    {
+      "source": "fixture",
+      "native_id": "sample-company-01",
+      "url": "https://reconcile.example/updates",
+      "title": "示例公司｜对账工坊（虚构）",
+      "entity_type": "company",
+      "source_published": "2026-10-25T08:00:00Z",
+      "source_updated": "2026-10-25T08:00:00Z",
+      "observed_at": "2026-10-26T00:00:00Z",
+      "canonical_url": "https://reconcile.example/updates",
+      "identifiers": {"domain": "reconcile.example"},
+      "payload": {
+        "summary": "虚构样本：面向连锁零售的对账工作流。",
+        "events": [{"event_type": "launch", "occurred_at": "2026-10-25", "status": "confirmed"}]
+      },
+      "evidence": [
+        {"url": "https://reconcile.example/updates", "retrieved_at": "2026-10-26T00:00:00Z",
+         "claim": "公司披露其面向连锁零售财务团队提供自动对账工具；收费模式未披露。",
+         "status": "confirmed", "dimension": "market_direction", "independence_group": "fixture:issuer"}
+      ],
+      "primary_industry": "FinTech",
+      "tags": ["simulated", "workflow"]
     }
   ]
 }

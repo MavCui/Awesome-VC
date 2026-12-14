@@ -45,11 +45,12 @@ def test_idempotent_delivery_second_run_no_duplicate(collab, tmp_path):
     r1 = runner.execute("daily", **common)
     r2 = runner.execute("daily", **common)
     assert r1["run_id"] == r2["run_id"]
-    # first delivery recognized; rerun flagged redelivered, no new buckets
+    # Redelivery keeps the first report rather than replacing it with empty buckets.
     assert r1["redelivered"] is False
     assert r2["redelivered"] is True
     assert sum(r1["counts"].values()) == 3
-    assert sum(r2["counts"].values()) == 0  # already-delivered observations no-op
+    assert r2["counts"] == r1["counts"]
+    assert r2["content_sha256"] == r1["content_sha256"]
 
 
 def test_weekly_uses_seven_day_window_and_dedup_buckets(collab, tmp_path):
