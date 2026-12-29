@@ -284,7 +284,7 @@ Full SOP: [`pipeline/triage_workflow.md`](pipeline/triage_workflow.md).
 No build step, Python 3 standard library only for the radar.
 
 ```bash
-git clone https://github.com/ZhanlinCui/Awesome-VC.git awesome-vc
+git clone https://github.com/MavCui/Awesome-VC.git awesome-vc
 cd awesome-vc
 python -m radar check-config     # smoke: resolves offline config
 ```

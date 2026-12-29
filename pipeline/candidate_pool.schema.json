@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/ZhanlinCui/Awesome-VC/blob/main/pipeline/candidate_pool.schema.json",
+  "$id": "https://github.com/MavCui/Awesome-VC/blob/main/pipeline/candidate_pool.schema.json",
   "title": "Awesome-VC Candidate Pool Record",
   "description": "One JSON object per line in data/candidates/candidates.jsonl. Append-only; status changes append status_history, they never overwrite the past. Every external fact MUST carry a source_url and fetched_at, or be marked NOT FOUND.",
   "type": "object",
