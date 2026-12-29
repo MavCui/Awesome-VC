@@ -1,6 +1,8 @@
-<div align="center">
+<p align="center">
+  <img src="./assets/readme-cover.webp" alt="Awesome VC: an oak tree inside an acorn" width="100%">
+</p>
 
-<img src="assets/cover.png" alt="Awesome VC — open-source deal-flow operating kit" width="100%"/>
+<div align="center">
 
 # Awesome VC
 
